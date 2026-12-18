@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Wixams Bus Departures</title>
+
+<style>
+
+*{
+    box-sizing:border-box
+}
+
+html,body{
+    margin:0;
+    min-height:100%;
+    width:100%
+}
+
+body{
+    font-family:Calibri,Arial,Helvetica,sans-serif;
+    color:#222;
+    background:#fff
+}
+
+.board{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column
+}
+
+/* HEADER */
+
+.banner{
+    background:linear-gradient(100deg,#B973AA 0%,#877DBE 100%);
+    padding:18px 28px;
+    min-height:100px;
+    display:flex;
+    align-items:center;
+    flex-shrink:0
+}
+
+.clock{
+    color:white;
+    font-size:clamp(42px,6vw,64px);
+    font-weight:700;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-1px
+}
+
+
+/* TABLE */
+
+.table-wrap{
+    flex:1
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    text-align:left
+}
+
+col.bus{
+    width:16%
+}
+
+col.destination{
+    width:54%
+}
+
+col.time{
+    width:30%
+}
+
+thead th{
+    font-size:clamp(22px,3.5vw,38px);
+    color:#59595f;
+    padding:18px 20px;
+    font-weight:700;
+    background:white;
+    border-bottom:1px solid #e4e4e7
+}
+
+thead th:last-child{
+    text-align:right
+}
+
+tbody tr:nth-child(odd){
+    background:#e7e7e9
+}
+
+tbody tr:nth-child(even){
+    background:#fff
+}
+
+tbody td{
+    vertical-align:top;
+    padding:24px 20px;
+    font-size:clamp(21px,3vw,30px);
+    font-weight:700;
+    line-height:1.25;
+    overflow-wrap:break-word
+}
+
+
+/* ROUTE BADGE */
+
+.route-badge{
+    display:inline-block;
+    color:#fff;
+    background:#6b6b6b;
+    border-radius:6px;
+    padding:6px 10px;
+    line-height:1;
+    font-weight:700
+}
+
+
+/* DIRECTION */
+
+.direction{
+    display:block;
+    font-size:.7em;
+    color:#65616d;
+    margin-top:10px;
+    font-weight:600
+}
+
+
+/* DESTINATION */
+
+.destination-name{
+    display:block
+}
+
+.stop-detail{
+    display:block;
+    color:#68666d;
+    font-size:.66em;
+    font-weight:500;
+    margin-top:16px;
+    line-height:1.4
+}
+
+
+/* DEPARTURE TIME */
+
+.departure{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap
+}
+
+.remaining{
+    display:block;
+    color:#65517e;
+    font-size:.72em;
+    margin-top:12px;
+    font-weight:600
+}
+
+.next-label{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:#6b6b6b;
+    color:#fff;
+    border-radius:4px;
+    padding:4px 7px;
+    margin-top:12px
+}
+
+
+/* EMPTY / NO SERVICE */
+
+.empty td{
+    text-align:center;
+    padding:55px 24px;
+    font-weight:600;
+    white-space:normal
+}
+
+.empty small{
+    display:block;
+    font-size:.65em;
+    color:#666;
+    font-weight:400;
+    margin-top:12px
+}
+
+
+/* FOOTER */
+
+.footer{
+    padding:22px 24px;
+    color:#68666d;
+    font-size:15px;
+    line-height:1.5;
+    border-top:1px solid #ddd
+}
+
+.footer strong{
+    display:block;
+    color:#56505f;
+    margin-bottom:6px;
+    font-size:16px
+}
+
+
+/* LARGE SCREENS */
+
+@media(min-width:1100px){
+
+    col.bus{
+        width:13%
+    }
+
+    col.destination{
+        width:62%
+    }
+
+    col.time{
+        width:25%
+    }
+
+    tbody td{
+        padding-top:28px;
+        padding-bottom:28px
+    }
+}
+
+
+/* SMALL SCREENS */
+
+@media(max-width:500px){
+
+    .banner{
+        min-height:82px;
+        padding:18px
+    }
+
+    thead th{
+        padding:15px 12px;
+        font-size:21px
+    }
+
+    tbody td{
+        padding:22px 12px;
+        font-size:20px
+    }
+
+    col.bus{
+        width:19%
+    }
+
+    col.destination{
+        width:51%
+    }
+
+    col.time{
+        width:30%
+    }
+
+    .direction{
+        font-size:12px
+    }
+
+    .footer{
+        font-size:13px;
+        padding:18px 14px
+    }
+
+    .remaining{
+        font-size:14px
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="board">
+
+
+<!-- CLOCK -->
+
+<header class="banner" aria-label="Current time">
+    <time id="clock" class="clock">--:--</time>
+</header>
+
+
+<!-- DEPARTURE BOARD -->
+
+<div class="table-wrap">
+
+<table aria-label="Upcoming Wixams buses, earliest departure first">
+
+<colgroup>
+    <col class="bus">
+    <col class="destination">
+    <col class="time">
+</colgroup>
+
+<thead>
+
+<tr>
+    <th scope="col">Bus</th>
+    <th scope="col">Destination</th>
+    <th scope="col">Time</th>
+</tr>
+
+</thead>
+
+<tbody id="departures">
+
+<tr class="empty">
+    <td colspan="3">
+        Loading departures...
+    </td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+<strong id="timetable-label">
+    Scheduled departures · Earliest first
+</strong>
+
+This information is provided as a guide only and is not live bus tracking.
+Times are based on the published bus timetable and fixed timing points.
+Actual arrival times may vary. Please aim to arrive at your bus stop at
+least 5 minutes before the scheduled departure time shown.
+
+</footer>
+
+</main>
+
+
+<script>
+
+'use strict';
+
+
+const STOPS={
+  "BFSDATDM-2W-Wootton": {
+    "route": "2W",
+    "stopName": "Retirement Village (Towards Wootton, Flitwick & Luton Airport)",
+    "direction": "Wootton-bound",
+    "destination": "Towards Wootton"
+  },
+  "BFSDATDM-44-Flitwick": {
+    "route": "44",
+    "stopName": "Retirement Village (Towards Wootton, Flitwick & Luton Airport)",
+    "direction": "Flitwick-bound",
+    "destination": "Towards Flitwick"
+  },
+  "BFSDATDM-MK1-Luton Airport": {
+    "route": "MK1",
+    "stopName": "Retirement Village (Towards Wootton, Flitwick & Luton Airport)",
+    "direction": "Luton Airport-bound",
+    "destination": "Towards Luton Airport"
+  },
+  "BFSDATDJ-2W-Bedford": {
+    "route": "2W",
+    "stopName": "Retirement Village (Towards Bedford)",
+    "direction": "Bedford-bound",
+    "destination": "Towards Bedford"
+  },
+  "BFSDATDJ-44-Bedford": {
+    "route": "44",
+    "stopName": "Retirement Village (Towards Bedford)",
+    "direction": "Bedford-bound",
+    "destination": "Towards Bedford"
+  },
+  "BFSDATDJ-MK1-Bedford": {
+    "route": "MK1",
+    "stopName": "Retirement Village (Towards Bedford)",
+    "direction": "Bedford-bound",
+    "destination": "Towards Bedford"
+  }
+};
+const TIMETABLES={
+  "BFSDATDM-2W-Wootton": {
+    "weekday": [
+      "05:37",
+      "08:17",
+      "08:47",
+      "09:17",
+      "09:52",
+      "10:22",
+      "10:52",
+      "11:22",
+      "11:52",
+      "12:22",
+      "12:52",
+      "13:22",
+      "13:52",
+      "14:22",
+      "14:52",
+      "15:29",
+      "16:04",
+      "16:35",
+      "17:09",
+      "17:45",
+      "18:14",
+      "18:49",
+      "19:22",
+      "19:52",
+      "20:22",
+      "20:52"
+    ],
+    "saturday": [
+      "05:37",
+      "08:17",
+      "08:47",
+      "09:17",
+      "09:52",
+      "10:22",
+      "10:52",
+      "11:22",
+      "11:52",
+      "12:22",
+      "12:52",
+      "13:22",
+      "13:52",
+      "14:22",
+      "14:52",
+      "15:29",
+      "16:04",
+      "16:35",
+      "17:09",
+      "17:45",
+      "18:14",
+      "18:49",
+      "19:22",
+      "19:52",
+      "20:22",
+      "20:52"
+    ],
+    "sunday": [
+      "08:52",
+      "09:52",
+      "10:52",
+      "11:52",
+      "12:52",
+      "13:52",
+      "14:52",
+      "15:52",
+      "16:52",
+      "17:52"
+    ]
+  },
+  "BFSDATDM-44-Flitwick": {
+    "weekday": [
+      "05:51",
+      "08:33",
+      "09:33",
+      "10:33",
+      "11:33",
+      "12:33",
+      "13:29",
+      "14:33",
+      "16:03",
+      "16:38",
+      "17:08",
+      "17:38",
+      "18:33",
+      "19:13"
+    ],
+    "saturday": [
+      "05:51",
+      "08:33",
+      "09:33",
+      "10:33",
+      "11:33",
+      "12:33",
+      "13:33",
+      "14:33",
+      "16:03",
+      "16:38",
+      "17:08",
+      "17:38",
+      "18:33"
+    ],
+    "sunday": []
+  },
+  "BFSDATDM-MK1-Luton Airport": {
+    "weekday": [
+      "05:04",
+      "06:04",
+      "07:04",
+      "08:04",
+      "09:04",
+      "10:04",
+      "11:04",
+      "12:04",
+      "13:04",
+      "14:04",
+      "15:04",
+      "16:09",
+      "17:09",
+      "18:19",
+      "19:29",
+      "20:29"
+    ],
+    "saturday": [
+      "05:04",
+      "06:04",
+      "07:04",
+      "08:04",
+      "09:04",
+      "10:04",
+      "11:04",
+      "12:04",
+      "13:04",
+      "14:04",
+      "15:04",
+      "16:09",
+      "17:09",
+      "18:19",
+      "19:29",
+      "20:29"
+    ],
+    "sunday": [
+      "06:04",
+      "07:04",
+      "08:04",
+      "09:04",
+      "10:04",
+      "11:04",
+      "12:04",
+      "13:04",
+      "14:04",
+      "15:04",
+      "16:09",
+      "17:09",
+      "18:19",
+      "19:29"
+    ]
+  },
+  "BFSDATDJ-2W-Bedford": {
+    "weekday": [
+      "05:42",
+      "06:12",
+      "06:42",
+      "07:12",
+      "07:42",
+      "08:12",
+      "08:52",
+      "09:22",
+      "09:52",
+      "10:27",
+      "10:57",
+      "11:27",
+      "11:57",
+      "12:27",
+      "12:57",
+      "13:27",
+      "13:57",
+      "14:27",
+      "14:57",
+      "15:27",
+      "16:07",
+      "16:42",
+      "17:52",
+      "18:57",
+      "19:27",
+      "19:57",
+      "20:27",
+      "20:57",
+      "21:27"
+    ],
+    "saturday": [
+      "05:42",
+      "06:12",
+      "06:42",
+      "07:12",
+      "07:42",
+      "08:12",
+      "08:52",
+      "09:22",
+      "09:52",
+      "10:27",
+      "10:57",
+      "11:27",
+      "11:57",
+      "12:27",
+      "12:57",
+      "13:27",
+      "13:57",
+      "14:27",
+      "14:57",
+      "15:27",
+      "16:07",
+      "16:42",
+      "17:52",
+      "18:57",
+      "19:27",
+      "19:57",
+      "20:27",
+      "20:57",
+      "21:27"
+    ],
+    "sunday": [
+      "09:27",
+      "10:27",
+      "11:27",
+      "12:27",
+      "13:27",
+      "14:27",
+      "15:27",
+      "16:27",
+      "17:27",
+      "18:27"
+    ]
+  },
+  "BFSDATDJ-44-Bedford": {
+    "weekday": [
+      "06:06",
+      "07:04",
+      "07:39",
+      "08:09",
+      "08:49",
+      "09:49",
+      "10:49",
+      "11:49",
+      "12:49",
+      "13:49",
+      "15:49",
+      "17:19"
+    ],
+    "saturday": [
+      "06:06",
+      "07:29",
+      "08:09",
+      "08:49",
+      "09:49",
+      "10:49",
+      "11:49",
+      "12:49",
+      "13:49",
+      "15:49",
+      "17:19",
+      "18:06"
+    ],
+    "sunday": []
+  },
+  "BFSDATDJ-MK1-Bedford": {
+    "weekday": [
+      "07:01",
+      "08:01",
+      "09:01",
+      "10:01",
+      "11:16",
+      "12:16",
+      "13:16",
+      "14:16",
+      "15:16",
+      "16:16",
+      "17:26",
+      "18:26",
+      "19:31",
+      "20:31",
+      "21:51",
+      "22:51",
+      "23:51"
+    ],
+    "saturday": [
+      "07:01",
+      "08:01",
+      "09:01",
+      "10:01",
+      "11:16",
+      "12:16",
+      "13:16",
+      "14:16",
+      "15:16",
+      "16:16",
+      "17:26",
+      "18:26",
+      "19:31",
+      "20:31",
+      "21:51",
+      "22:51",
+      "23:51"
+    ],
+    "sunday": [
+      "09:16",
+      "10:16",
+      "11:16",
+      "12:16",
+      "13:16",
+      "14:16",
+      "15:16",
+      "16:16",
+      "17:21",
+      "18:21",
+      "19:21",
+      "20:31",
+      "21:51",
+      "22:51",
+      "23:51"
+    ]
+  }
+};
+const SERVICE_NOTES={
+  "BFSDATDM-2W-Wootton": "For Bank Holidays, this bus service operates a Sunday time table. However, it doesn't run on Christmas day (25th December)",
+  "BFSDATDM-44-Flitwick": "This service does not run on Sundays, or Bank Holidays.",
+  "BFSDATDM-MK1-Luton Airport": "Bus service does not run on Bank Holidays.",
+  "BFSDATDJ-2W-Bedford": "For Bank Holidays, this bus service operates a Sunday time table. However, it doesn't run on Christmas day (25th December)",
+  "BFSDATDJ-44-Bedford": "This service does not run on Sundays, or Bank Holidays.",
+  "BFSDATDJ-MK1-Bedford": "Bus service does not run on Bank Holidays."
+};
+
+/* =================================================
+   BANK HOLIDAYS
+================================================= */
+
+const BANK_HOLIDAYS=[
+
+    /* 2026 */
+
+    "2026-01-01",
+    "2026-04-03",
+    "2026-04-06",
+    "2026-05-04",
+    "2026-05-25",
+    "2026-08-31",
+    "2026-12-25",
+    "2026-12-28",
+
+    /* 2027 */
+
+    "2027-01-01",
+    "2027-03-26",
+    "2027-03-29",
+    "2027-05-03",
+    "2027-05-31",
+    "2027-08-30",
+    "2027-12-27",
+    "2027-12-28"
+
+];
+
+
+/* =================================================
+   UK TIME
+================================================= */
+
+/*
+   Europe/London is used so the timetable automatically
+   handles GMT and British Summer Time regardless of the
+   timezone configured on the signage player.
+*/
+
+const ukParts=new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        timeZone:'Europe/London',
+        year:'numeric',
+        month:'2-digit',
+        day:'2-digit',
+        hour:'2-digit',
+        minute:'2-digit',
+        second:'2-digit',
+        hourCycle:'h23'
+    }
+);
+
+
+const ukClock=new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        timeZone:'Europe/London',
+        hour:'2-digit',
+        minute:'2-digit',
+        hourCycle:'h23'
+    }
+);
+
+
+/* =================================================
+   GET CURRENT UK DATE / TIME
+================================================= */
+
+function getUKNow(date){
+
+    const p=Object.fromEntries(
+        ukParts
+            .formatToParts(date)
+            .map(x=>[x.type,x.value])
+    );
+
+    return{
+
+        date:
+            `${p.year}-${p.month}-${p.day}`,
+
+        day:
+            new Date(
+                Date.UTC(
+                    +p.year,
+                    +p.month-1,
+                    +p.day
+                )
+            ).getUTCDay(),
+
+        seconds:
+            +p.hour*3600 +
+            +p.minute*60 +
+            +p.second
+
+    };
+
+}
+
+
+/* =================================================
+   DETERMINE OPERATING DAY
+================================================= */
+
+function operatingDay(now){
+    if(BANK_HOLIDAYS.includes(now.date)) return 'bankHoliday';
+    return now.day===0 ? 'sunday' : now.day===6 ? 'saturday' : 'weekday';
+}
+function previousUKDay(now){
+    const [y,m,d]=now.date.split('-').map(Number);
+    const prev=new Date(Date.UTC(y,m-1,d-1));
+    return {date:prev.toISOString().slice(0,10),day:prev.getUTCDay()};
+}
+function upcoming(now,type){
+    const prev=previousUKDay(now);
+    const prevType=operatingDay(prev);
+    const buses=[];
+    for(const [code,stop] of Object.entries(STOPS)){
+        // 2W follows Sunday times on bank holidays, except Christmas Day.
+        // Routes 44 and MK1 do not run on bank holidays.
+        const serviceType=(day,date) => {
+            if(day!=='bankHoliday') return day;
+            return stop.route==='2W' && !date.endsWith('-12-25') ? 'sunday' : null;
+        };
+        const today=serviceType(type,now.date);
+        const yesterday=serviceType(prevType,prev.date);
+        if(today){
+            for(const time of TIMETABLES[code][today]){
+                // The 00:51 MK1 Bedford journey is the late-night
+                // continuation of the PREVIOUS day's timetable.
+                if(time==='00:51' && stop.route==='MK1' && stop.destination==='Towards Bedford') continue;
+                const [h,m]=time.split(':').map(Number),seconds=h*3600+m*60;
+                if(seconds>=now.seconds) buses.push({code,stop,time,seconds});
+            }
+        }
+        if(yesterday && stop.route==='MK1' && stop.destination==='Towards Bedford'
+           && TIMETABLES[code][yesterday].includes('00:51')){
+            const seconds=51*60;
+            if(now.seconds<=seconds) buses.push({code,stop,time:'00:51',seconds});
+        }
+    }
+    return buses.sort((a,b)=>a.seconds-b.seconds || a.code.localeCompare(b.code));
+}
+
+/* =================================================
+   HTML HELPERS
+================================================= */
+
+function cell(text,className){
+
+    const el=
+        document.createElement('td');
+
+    if(className){
+        el.className=className;
+    }
+
+    if(text){
+        el.textContent=text;
+    }
+
+    return el;
+
+}
+
+
+function span(text,className){
+
+    const el=
+        document.createElement('span');
+
+    el.className=className;
+
+    el.textContent=text;
+
+    return el;
+
+}
+
+
+/* =================================================
+   RENDER BOARD
+================================================= */
+
+function render(date=new Date()){
+
+
+    /* ---------------------------------------------
+       CLOCK
+    --------------------------------------------- */
+
+    const clock=
+        document.getElementById('clock');
+
+    clock.textContent=
+        ukClock.format(date);
+
+    clock.dateTime=
+        date.toISOString();
+
+
+    /* ---------------------------------------------
+       CURRENT OPERATING DAY
+    --------------------------------------------- */
+
+    const now=
+        getUKNow(date);
+
+    const type=
+        operatingDay(now);
+
+    const buses=
+        upcoming(now,type);
+
+    const body=
+        document.getElementById(
+            'departures'
+        );
+
+
+    const fragment=
+        document.createDocumentFragment();
+
+
+    /* ---------------------------------------------
+       NO SERVICES
+    --------------------------------------------- */
+
+    if(!buses.length){
+
+        const row=
+            document.createElement('tr');
+
+        row.className='empty';
+
+
+        const td=cell('No more scheduled bus services today');
+
+        td.colSpan=3;
+
+
+        const detail=
+            document.createElement('small');
+
+
+        detail.textContent="Please check the next operating day's timetable.";
+
+        td.append(detail);
+
+        row.append(td);
+
+        fragment.append(row);
+
+    }
+
+
+    /* ---------------------------------------------
+       DISPLAY DEPARTURES
+    --------------------------------------------- */
+
+    buses.forEach(
+        (bus,index)=>{
+
+
+            const row=
+                document.createElement('tr');
+
+
+            /* BUS NUMBER */
+
+            const route=cell();
+
+
+            const badge=span(
+                bus.stop.route,
+                'route-badge'
+            );
+
+
+            route.append(
+                badge
+            );
+
+
+            route.append(
+                span(
+                    '• ' +
+                    bus.stop.direction,
+                    'direction'
+                )
+            );
+
+
+            /* DESTINATION */
+
+            const destination=
+                cell();
+
+
+            destination.append(
+
+                span(
+                    bus.stop.destination,
+                    'destination-name'
+                ),
+
+                span(
+                    bus.stop.stopName,
+                    'stop-detail'
+                )
+
+            );
+
+
+            /* DEPARTURE TIME */
+
+            const time=
+                cell(
+                    bus.time,
+                    'departure'
+                );
+
+
+            const remaining=
+                bus.seconds -
+                now.seconds;
+
+
+            const minutes=
+                Math.ceil(
+                    remaining/60
+                );
+
+
+            time.append(
+
+                span(
+
+                    remaining<=59
+
+                        ? 'Due now'
+
+                        : `${minutes} min${
+                            minutes===1
+                                ? ''
+                                : 's'
+                        }`,
+
+                    'remaining'
+
+                )
+
+            );
+
+
+            /* NEXT BUS */
+
+            if(index===0){
+
+                time.append(
+
+                    span(
+                        'Next bus',
+                        'next-label'
+                    )
+
+                );
+
+            }
+
+
+            row.append(
+                route,
+                destination,
+                time
+            );
+
+
+            fragment.append(
+                row
+            );
+
+        }
+
+    );
+
+
+    body.replaceChildren(
+        fragment
+    );
+
+
+    /* ---------------------------------------------
+       TIMETABLE LABEL
+    --------------------------------------------- */
+
+    document
+        .getElementById(
+            'timetable-label'
+        )
+        .textContent=
+
+        (
+            type==='weekday'
+
+                ? 'Monday - Friday timetable'
+
+                : type==='saturday'
+
+                    ? 'Saturday timetable'
+
+                    : type==='sunday'
+                        ? 'Sunday timetable'
+                        : 'Bank holiday timetable'
+        )
+
+        + ' · Earliest first';
+
+}
+
+
+/* =================================================
+   START
+================================================= */
+
+render();
+
+
+/*
+   Refresh every second.
+
+   This keeps both the clock and countdown
+   to the next buses current.
+*/
+
+setInterval(
+    ()=>render(),
+    1000
+);
+
+
+/*
+   Refresh immediately if the signage browser/tab
+   becomes active again.
+*/
+
+document.addEventListener(
+    'visibilitychange',
+    ()=>{
+
+        if(!document.hidden){
+            render();
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
