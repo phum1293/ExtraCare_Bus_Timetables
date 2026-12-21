@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Sunley Court Bus Departures</title>
+
+<style>
+
+*{
+    box-sizing:border-box
+}
+
+html,body{
+    margin:0;
+    min-height:100%;
+    width:100%
+}
+
+body{
+    font-family:Calibri,Arial,Helvetica,sans-serif;
+    color:#222;
+    background:#fff
+}
+
+.board{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column
+}
+
+/* HEADER */
+
+.banner{
+    background:linear-gradient(100deg,#B973AA 0%,#877DBE 100%);
+    padding:18px 28px;
+    min-height:100px;
+    display:flex;
+    align-items:center;
+    flex-shrink:0
+}
+
+.clock{
+    color:white;
+    font-size:clamp(42px,6vw,64px);
+    font-weight:700;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-1px
+}
+
+
+/* TABLE */
+
+.table-wrap{
+    flex:1
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    text-align:left
+}
+
+col.bus{
+    width:16%
+}
+
+col.destination{
+    width:54%
+}
+
+col.time{
+    width:30%
+}
+
+thead th{
+    font-size:clamp(22px,3.5vw,38px);
+    color:#59595f;
+    padding:18px 20px;
+    font-weight:700;
+    background:white;
+    border-bottom:1px solid #e4e4e7
+}
+
+thead th:last-child{
+    text-align:right
+}
+
+tbody tr:nth-child(odd){
+    background:#e7e7e9
+}
+
+tbody tr:nth-child(even){
+    background:#fff
+}
+
+tbody td{
+    vertical-align:top;
+    padding:24px 20px;
+    font-size:clamp(21px,3vw,30px);
+    font-weight:700;
+    line-height:1.25;
+    overflow-wrap:break-word
+}
+
+
+/* ROUTE BADGE */
+
+.route-badge{
+    display:inline-block;
+    color:#fff;
+    background:#6b6b6b;
+    border-radius:6px;
+    padding:6px 10px;
+    line-height:1;
+    font-weight:700
+}
+
+
+/* DIRECTION */
+
+.direction{
+    display:block;
+    font-size:.7em;
+    color:#65616d;
+    margin-top:10px;
+    font-weight:600
+}
+
+
+/* DESTINATION */
+
+.destination-name{
+    display:block
+}
+
+.stop-detail{
+    display:block;
+    color:#68666d;
+    font-size:.66em;
+    font-weight:500;
+    margin-top:16px;
+    line-height:1.4
+}
+
+
+/* DEPARTURE TIME */
+
+.departure{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap
+}
+
+.remaining{
+    display:block;
+    color:#65517e;
+    font-size:.72em;
+    margin-top:12px;
+    font-weight:600
+}
+
+.next-label{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:#6b6b6b;
+    color:#fff;
+    border-radius:4px;
+    padding:4px 7px;
+    margin-top:12px
+}
+
+
+/* EMPTY / NO SERVICE */
+
+.empty td{
+    text-align:center;
+    padding:55px 24px;
+    font-weight:600;
+    white-space:normal
+}
+
+.empty small{
+    display:block;
+    font-size:.65em;
+    color:#666;
+    font-weight:400;
+    margin-top:12px
+}
+
+
+/* FOOTER */
+
+.footer{
+    padding:22px 24px;
+    color:#68666d;
+    font-size:15px;
+    line-height:1.5;
+    border-top:1px solid #ddd
+}
+
+.footer strong{
+    display:block;
+    color:#56505f;
+    margin-bottom:6px;
+    font-size:16px
+}
+
+
+/* LARGE SCREENS */
+
+@media(min-width:1100px){
+
+    col.bus{
+        width:13%
+    }
+
+    col.destination{
+        width:62%
+    }
+
+    col.time{
+        width:25%
+    }
+
+    tbody td{
+        padding-top:28px;
+        padding-bottom:28px
+    }
+}
+
+
+/* SMALL SCREENS */
+
+@media(max-width:500px){
+
+    .banner{
+        min-height:82px;
+        padding:18px
+    }
+
+    thead th{
+        padding:15px 12px;
+        font-size:21px
+    }
+
+    tbody td{
+        padding:22px 12px;
+        font-size:20px
+    }
+
+    col.bus{
+        width:19%
+    }
+
+    col.destination{
+        width:51%
+    }
+
+    col.time{
+        width:30%
+    }
+
+    .direction{
+        font-size:12px
+    }
+
+    .footer{
+        font-size:13px;
+        padding:18px 14px
+    }
+
+    .remaining{
+        font-size:14px
+    }
+}
+
+.table-wrap{padding-bottom:var(--footer-height,160px)}
+.footer{position:fixed;bottom:0;left:0;width:100%;z-index:1000;background:#fff}
+</style>
+</head>
+
+<body>
+
+<main class="board">
+
+
+<!-- CLOCK -->
+
+<header class="banner" aria-label="Current time">
+    <time id="clock" class="clock">--:--</time>
+</header>
+
+
+<!-- DEPARTURE BOARD -->
+
+<div class="table-wrap">
+
+<table aria-label="Upcoming Sunley Court buses, earliest departure first">
+
+<colgroup>
+    <col class="bus">
+    <col class="destination">
+    <col class="time">
+</colgroup>
+
+<thead>
+
+<tr>
+    <th scope="col">Bus</th>
+    <th scope="col">Destination</th>
+    <th scope="col">Time</th>
+</tr>
+
+</thead>
+
+<tbody id="departures">
+
+<tr class="empty">
+    <td colspan="3">
+        Loading departures...
+    </td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+<strong id="timetable-label">
+    Scheduled departures · Earliest first
+</strong>
+
+This information is provided as a guide only and is not live bus tracking.
+Times are based on the published bus timetable and fixed timing points.
+Actual arrival times may vary. Please aim to arrive at your bus stop at
+least 5 minutes before the scheduled departure time shown.
+
+</footer>
+
+</main>
+
+
+<script>
+
+'use strict';
+
+
+/* SUNLEY COURT STOPS AND TIMETABLES */
+const STOPS={
+  "NTNDPWJM-17-Kettering": {
+    "route": "17",
+    "stopName": "Sunley Court (Adjacent)",
+    "direction": "Kettering-bound",
+    "destination": "Towards Kettering"
+  },
+  "NTNDPWJM-18-Kettering": {
+    "route": "18",
+    "stopName": "Sunley Court (Adjacent)",
+    "direction": "Kettering-bound",
+    "destination": "Towards Kettering"
+  },
+  "NTNDPWJM-19-Kettering": {
+    "route": "19",
+    "stopName": "Sunley Court (Adjacent)",
+    "direction": "Kettering-bound",
+    "destination": "Towards Kettering"
+  },
+  "NTNDPWJP-17-Desborough": {
+    "route": "17",
+    "stopName": "Sunley Court (Opposite)",
+    "direction": "Desborough-bound",
+    "destination": "Towards Desborough"
+  },
+  "NTNDPWJP-18-Market Harborough": {
+    "route": "18",
+    "stopName": "Sunley Court (Opposite)",
+    "direction": "Market Harborough-bound",
+    "destination": "Towards Market Harborough"
+  },
+  "NTNDPWJP-19-Corby": {
+    "route": "19",
+    "stopName": "Sunley Court (Opposite)",
+    "direction": "Corby-bound",
+    "destination": "Towards Corby"
+  }
+};
+const TIMETABLES={
+  "NTNDPWJM-17-Kettering": {
+    "weekday": [
+      "05:49",
+      "06:53",
+      "07:59",
+      "09:01",
+      "10:01",
+      "11:01",
+      "12:01",
+      "13:01",
+      "14:07",
+      "15:01",
+      "16:07",
+      "17:07",
+      "18:07",
+      "19:07",
+      "20:07",
+      "21:21",
+      "22:15"
+    ],
+    "saturday": [
+      "05:54",
+      "07:01",
+      "08:01",
+      "09:01",
+      "10:01",
+      "11:07",
+      "12:07",
+      "13:07",
+      "14:07",
+      "15:07",
+      "16:07",
+      "17:07",
+      "18:07",
+      "19:07",
+      "20:07",
+      "21:27",
+      "22:20"
+    ],
+    "sunday": [],
+    "bankHoliday": []
+  },
+  "NTNDPWJM-18-Kettering": {
+    "weekday": [
+      "09:39",
+      "10:39",
+      "11:39",
+      "12:39",
+      "13:39",
+      "14:39",
+      "15:39",
+      "16:39",
+      "17:39",
+      "18:39",
+      "19:39"
+    ],
+    "saturday": [
+      "09:39",
+      "10:39",
+      "11:39",
+      "12:39",
+      "13:39",
+      "14:39",
+      "15:39",
+      "16:39",
+      "17:39",
+      "18:39",
+      "19:39"
+    ],
+    "sunday": [],
+    "bankHoliday": []
+  },
+  "NTNDPWJM-19-Kettering": {
+    "weekday": [
+      "08:37",
+      "09:19",
+      "10:19",
+      "11:19",
+      "12:19",
+      "13:19",
+      "14:19",
+      "15:19",
+      "16:19",
+      "17:19",
+      "18:19"
+    ],
+    "saturday": [
+      "08:37",
+      "09:19",
+      "10:19",
+      "11:19",
+      "12:19",
+      "13:19",
+      "14:19",
+      "15:19",
+      "16:19",
+      "17:19",
+      "18:19"
+    ],
+    "sunday": [],
+    "bankHoliday": []
+  },
+  "NTNDPWJP-17-Desborough": {
+    "weekday": [
+      "06:10",
+      "07:16",
+      "08:20",
+      "09:20",
+      "10:20",
+      "11:20",
+      "12:20",
+      "13:20",
+      "14:26",
+      "15:20",
+      "16:26",
+      "17:26",
+      "18:26",
+      "19:26",
+      "20:26",
+      "21:40",
+      "22:38"
+    ],
+    "saturday": [
+      "06:20",
+      "07:20",
+      "08:20",
+      "09:20",
+      "10:20",
+      "11:26",
+      "12:26",
+      "13:26",
+      "14:26",
+      "15:26",
+      "16:26",
+      "17:26",
+      "18:26",
+      "19:26",
+      "20:26",
+      "21:46",
+      "22:39"
+    ],
+    "sunday": [],
+    "bankHoliday": []
+  },
+  "NTNDPWJP-18-Market Harborough": {
+    "weekday": [
+      "07:28",
+      "08:38",
+      "09:38",
+      "10:38",
+      "11:38",
+      "12:38",
+      "13:38",
+      "14:38",
+      "15:38",
+      "16:38",
+      "17:38",
+      "18:38"
+    ],
+    "saturday": [
+      "07:28",
+      "08:38",
+      "09:38",
+      "10:38",
+      "11:38",
+      "12:38",
+      "13:38",
+      "14:38",
+      "15:38",
+      "16:38",
+      "17:38",
+      "18:38"
+    ],
+    "sunday": [],
+    "bankHoliday": []
+  },
+  "NTNDPWJP-19-Corby": {
+    "weekday": [
+      "07:58",
+      "08:58",
+      "09:58",
+      "10:58",
+      "11:58",
+      "12:58",
+      "13:58",
+      "14:58",
+      "15:58",
+      "16:58",
+      "17:58",
+      "18:58",
+      "19:58"
+    ],
+    "saturday": [
+      "07:58",
+      "08:58",
+      "09:58",
+      "10:58",
+      "11:58",
+      "12:58",
+      "13:58",
+      "14:58",
+      "15:58",
+      "16:58",
+      "17:58",
+      "18:58",
+      "19:58"
+    ],
+    "sunday": [],
+    "bankHoliday": []
+  }
+};
+const SERVICE_NOTES={
+  "NTNDPWJM-17-Kettering": {
+    "weekday": "Does not run on Bank Holidays, and has a different route on Sunday where the bus doesn't come to this stop.",
+    "saturday": "Does not run on Bank Holidays, and has a different route on Sunday where the bus doesn't come to this stop."
+  },
+  "NTNDPWJM-18-Kettering": {
+    "weekday": "Does not run on Bank Holidays, or Sundays.",
+    "saturday": "Does not run on Bank Holidays, or Sundays."
+  },
+  "NTNDPWJM-19-Kettering": {
+    "weekday": "Does not run on Bank Holidays, or Sundays.",
+    "saturday": "Does not run on Bank Holidays, or Sundays."
+  },
+  "NTNDPWJP-17-Desborough": {
+    "weekday": "Does not run on Bank Holidays, and has a different route on Sunday where the bus doesn't come to this stop.",
+    "saturday": "Does not run on Bank Holidays, and has a different route on Sunday where the bus doesn't come to this stop."
+  },
+  "NTNDPWJP-18-Market Harborough": {
+    "weekday": "Does not run on Bank Holidays, or Sundays.",
+    "saturday": "Does not run on Bank Holidays, or Sundays."
+  },
+  "NTNDPWJP-19-Corby": {
+    "weekday": "Does not run on Bank Holidays, or Sundays.",
+    "saturday": "Does not run on Bank Holidays, or Sundays."
+  }
+};
+
+/* =================================================
+   BANK HOLIDAYS
+================================================= */
+
+const BANK_HOLIDAYS=[
+
+    /* 2026 */
+
+    "2026-01-01",
+    "2026-04-03",
+    "2026-04-06",
+    "2026-05-04",
+    "2026-05-25",
+    "2026-08-31",
+    "2026-12-25",
+    "2026-12-28",
+
+    /* 2027 */
+
+    "2027-01-01",
+    "2027-03-26",
+    "2027-03-29",
+    "2027-05-03",
+    "2027-05-31",
+    "2027-08-30",
+    "2027-12-27",
+    "2027-12-28"
+
+];
+
+
+/* =================================================
+   UK TIME
+================================================= */
+
+/*
+   Europe/London is used so the timetable automatically
+   handles GMT and British Summer Time regardless of the
+   timezone configured on the signage player.
+*/
+
+const ukParts=new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        timeZone:'Europe/London',
+        year:'numeric',
+        month:'2-digit',
+        day:'2-digit',
+        hour:'2-digit',
+        minute:'2-digit',
+        second:'2-digit',
+        hourCycle:'h23'
+    }
+);
+
+
+const ukClock=new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        timeZone:'Europe/London',
+        hour:'2-digit',
+        minute:'2-digit',
+        hourCycle:'h23'
+    }
+);
+
+
+/* =================================================
+   GET CURRENT UK DATE / TIME
+================================================= */
+
+function getUKNow(date){
+
+    const p=Object.fromEntries(
+        ukParts
+            .formatToParts(date)
+            .map(x=>[x.type,x.value])
+    );
+
+    return{
+
+        date:
+            `${p.year}-${p.month}-${p.day}`,
+
+        day:
+            new Date(
+                Date.UTC(
+                    +p.year,
+                    +p.month-1,
+                    +p.day
+                )
+            ).getUTCDay(),
+
+        seconds:
+            +p.hour*3600 +
+            +p.minute*60 +
+            +p.second
+
+    };
+
+}
+
+
+/* =================================================
+   DETERMINE OPERATING DAY
+================================================= */
+
+function operatingDay(now){
+ if(BANK_HOLIDAYS.includes(now.date))return 'bankHoliday';
+ return now.day===0?'sunday':now.day===6?'saturday':'weekday';
+}
+function upcoming(now,type){
+ // All routes 17, 18 and 19 omit these stops on Sundays and bank holidays.
+ if(type==='sunday'||type==='bankHoliday')return [];
+ return Object.entries(STOPS).flatMap(([code,stop])=>(TIMETABLES[code][type]||[]).map(time=>{
+  const [h,m]=time.split(':').map(Number);
+  return {code,stop,time,seconds:h*3600+m*60};
+ })).filter(bus=>bus.seconds>=now.seconds).sort((a,b)=>a.seconds-b.seconds||a.code.localeCompare(b.code));
+}
+
+/* =================================================
+   HTML HELPERS
+================================================= */
+
+function cell(text,className){
+
+    const el=
+        document.createElement('td');
+
+    if(className){
+        el.className=className;
+    }
+
+    if(text){
+        el.textContent=text;
+    }
+
+    return el;
+
+}
+
+
+function span(text,className){
+
+    const el=
+        document.createElement('span');
+
+    el.className=className;
+
+    el.textContent=text;
+
+    return el;
+
+}
+
+
+/* =================================================
+   RENDER BOARD
+================================================= */
+
+function render(date=new Date()){
+
+
+    /* ---------------------------------------------
+       CLOCK
+    --------------------------------------------- */
+
+    const clock=
+        document.getElementById('clock');
+
+    clock.textContent=
+        ukClock.format(date);
+
+    clock.dateTime=
+        date.toISOString();
+
+
+    /* ---------------------------------------------
+       CURRENT OPERATING DAY
+    --------------------------------------------- */
+
+    const now=
+        getUKNow(date);
+
+    const type=
+        operatingDay(now);
+
+    const buses=
+        upcoming(now,type);
+
+    const body=
+        document.getElementById(
+            'departures'
+        );
+
+
+    const fragment=
+        document.createDocumentFragment();
+
+
+    /* ---------------------------------------------
+       NO SERVICES
+    --------------------------------------------- */
+
+    if(!buses.length){
+
+        const row=
+            document.createElement('tr');
+
+        row.className='empty';
+
+
+        const td=cell(type==='sunday'||type==='bankHoliday'?'No bus services today':'No more bus services today');
+
+        td.colSpan=3;
+
+
+        const detail=
+            document.createElement('small');
+
+
+        detail.textContent=(type==='sunday'||type==='bankHoliday')
+            ? 'Routes 17, 18 and 19 do not serve these stops today.'
+            : "Please check the next operating day's timetable.";
+
+        td.append(detail);
+
+        row.append(td);
+
+        fragment.append(row);
+
+    }
+
+
+    /* ---------------------------------------------
+       DISPLAY DEPARTURES
+    --------------------------------------------- */
+
+    buses.forEach(
+        (bus,index)=>{
+
+
+            const row=
+                document.createElement('tr');
+
+
+            /* BUS NUMBER */
+
+            const route=cell();
+
+
+            const badge=span(
+                bus.stop.route,
+                'route-badge'
+            );
+
+
+            route.append(
+                badge
+            );
+
+
+            route.append(
+                span(
+                    '• ' +
+                    bus.stop.direction,
+                    'direction'
+                )
+            );
+
+
+            /* DESTINATION */
+
+            const destination=
+                cell();
+
+
+            destination.append(
+
+                span(
+                    bus.stop.destination,
+                    'destination-name'
+                ),
+
+                span(
+                    bus.stop.stopName,
+                    'stop-detail'
+                )
+
+            );
+
+
+            /* DEPARTURE TIME */
+
+            const time=
+                cell(
+                    bus.time,
+                    'departure'
+                );
+
+
+            const remaining=
+                bus.seconds -
+                now.seconds;
+
+
+            const minutes=
+                Math.ceil(
+                    remaining/60
+                );
+
+
+            time.append(
+
+                span(
+
+                    remaining<=59
+
+                        ? 'Due now'
+
+                        : `${minutes} min${
+                            minutes===1
+                                ? ''
+                                : 's'
+                        }`,
+
+                    'remaining'
+
+                )
+
+            );
+
+
+            /* NEXT BUS */
+
+            if(index===0){
+
+                time.append(
+
+                    span(
+                        'Next bus',
+                        'next-label'
+                    )
+
+                );
+
+            }
+
+
+            row.append(
+                route,
+                destination,
+                time
+            );
+
+
+            fragment.append(
+                row
+            );
+
+        }
+
+    );
+
+
+    body.replaceChildren(
+        fragment
+    );
+
+
+    /* ---------------------------------------------
+       TIMETABLE LABEL
+    --------------------------------------------- */
+
+    document
+        .getElementById(
+            'timetable-label'
+        )
+        .textContent=
+
+        (
+            type==='weekday'
+
+                ? 'Monday - Friday timetable'
+
+                : type==='saturday'
+
+                    ? 'Saturday timetable'
+
+                    : type==='sunday'?'Sunday timetable':'Bank holiday timetable'
+        )
+
+        + ' · Earliest first';
+
+}
+
+
+/* =================================================
+   START
+================================================= */
+
+const footer=document.querySelector('.footer');
+function updateFooterSpace(){document.documentElement.style.setProperty('--footer-height',footer.getBoundingClientRect().height+'px');}
+updateFooterSpace();
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(updateFooterSpace).observe(footer);
+else window.addEventListener('resize',updateFooterSpace);
+render();
+
+
+/*
+   Refresh every second.
+
+   This keeps both the clock and countdown
+   to the next buses current.
+*/
+
+setInterval(
+    ()=>render(),
+    1000
+);
+
+
+/*
+   Refresh immediately if the signage browser/tab
+   becomes active again.
+*/
+
+document.addEventListener(
+    'visibilitychange',
+    ()=>{
+
+        if(!document.hidden){
+            render();
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
