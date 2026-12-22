@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Stoke Gifford Bus Times</title>
+
+<style>
+
+*{
+    box-sizing:border-box
+}
+
+html,body{
+    margin:0;
+    min-height:100%;
+    width:100%
+}
+
+body{
+    font-family:Calibri,Arial,Helvetica,sans-serif;
+    color:#222;
+    background:#fff
+}
+
+.board{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column
+}
+
+/* HEADER */
+
+.banner{
+    background:linear-gradient(100deg,#B973AA 0%,#877DBE 100%);
+    padding:18px 28px;
+    min-height:100px;
+    display:flex;
+    align-items:center;
+    flex-shrink:0
+}
+
+.clock{
+    color:white;
+    font-size:clamp(42px,6vw,64px);
+    font-weight:700;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-1px
+}
+
+
+/* TABLE */
+
+.table-wrap{
+    flex:1
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    text-align:left
+}
+
+col.bus{
+    width:16%
+}
+
+col.destination{
+    width:54%
+}
+
+col.time{
+    width:30%
+}
+
+thead th{
+    font-size:clamp(22px,3.5vw,38px);
+    color:#59595f;
+    padding:18px 20px;
+    font-weight:700;
+    background:white;
+    border-bottom:1px solid #e4e4e7
+}
+
+thead th:last-child{
+    text-align:right
+}
+
+tbody tr:nth-child(odd){
+    background:#e7e7e9
+}
+
+tbody tr:nth-child(even){
+    background:#fff
+}
+
+tbody td{
+    vertical-align:top;
+    padding:24px 20px;
+    font-size:clamp(21px,3vw,30px);
+    font-weight:700;
+    line-height:1.25;
+    overflow-wrap:break-word
+}
+
+
+/* ROUTE BADGE */
+
+.route-badge{
+    display:inline-block;
+    color:#fff;
+    background:#6b6b6b;
+    border-radius:6px;
+    padding:6px 10px;
+    line-height:1;
+    font-weight:700
+}
+
+
+/* DIRECTION */
+
+.direction{
+    display:block;
+    font-size:.7em;
+    color:#65616d;
+    margin-top:10px;
+    font-weight:600
+}
+
+
+/* DESTINATION */
+
+.destination-name{
+    display:block
+}
+
+.stop-detail{
+    display:block;
+    color:#68666d;
+    font-size:.66em;
+    font-weight:500;
+    margin-top:16px;
+    line-height:1.4
+}
+
+
+/* DEPARTURE TIME */
+
+.departure{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap
+}
+
+.remaining{
+    display:block;
+    color:#65517e;
+    font-size:.72em;
+    margin-top:12px;
+    font-weight:600
+}
+
+.next-label{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:#6b6b6b;
+    color:#fff;
+    border-radius:4px;
+    padding:4px 7px;
+    margin-top:12px
+}
+
+
+/* EMPTY / NO SERVICE */
+
+.empty td{
+    text-align:center;
+    padding:55px 24px;
+    font-weight:600;
+    white-space:normal
+}
+
+.empty small{
+    display:block;
+    font-size:.65em;
+    color:#666;
+    font-weight:400;
+    margin-top:12px
+}
+
+
+/* FOOTER */
+
+.footer{
+    padding:22px 24px;
+    color:#68666d;
+    font-size:15px;
+    line-height:1.5;
+    border-top:1px solid #ddd
+}
+
+.footer strong{
+    display:block;
+    color:#56505f;
+    margin-bottom:6px;
+    font-size:16px
+}
+
+
+/* LARGE SCREENS */
+
+@media(min-width:1100px){
+
+    col.bus{
+        width:13%
+    }
+
+    col.destination{
+        width:62%
+    }
+
+    col.time{
+        width:25%
+    }
+
+    tbody td{
+        padding-top:28px;
+        padding-bottom:28px
+    }
+}
+
+
+/* SMALL SCREENS */
+
+@media(max-width:500px){
+
+    .banner{
+        min-height:82px;
+        padding:18px
+    }
+
+    thead th{
+        padding:15px 12px;
+        font-size:21px
+    }
+
+    tbody td{
+        padding:22px 12px;
+        font-size:20px
+    }
+
+    col.bus{
+        width:19%
+    }
+
+    col.destination{
+        width:51%
+    }
+
+    col.time{
+        width:30%
+    }
+
+    .direction{
+        font-size:12px
+    }
+
+    .footer{
+        font-size:13px;
+        padding:18px 14px
+    }
+
+    .remaining{
+        font-size:14px
+    }
+}
+
+.table-wrap{padding-bottom:var(--footer-height,160px)}
+.footer{position:fixed;bottom:0;left:0;width:100%;z-index:1000;background:#fff}
+</style>
+</head>
+
+<body>
+
+<main class="board">
+
+
+<!-- CLOCK -->
+
+<header class="banner" aria-label="Current time">
+    <time id="clock" class="clock">--:--</time>
+</header>
+
+
+<!-- DEPARTURE BOARD -->
+
+<div class="table-wrap">
+
+<table aria-label="Upcoming Frenchay Campus bus arrivals and departures, earliest departure first">
+
+<colgroup>
+    <col class="bus">
+    <col class="destination">
+    <col class="time">
+</colgroup>
+
+<thead>
+
+<tr>
+    <th scope="col">Bus</th>
+    <th scope="col">Destination</th>
+    <th scope="col">Time</th>
+</tr>
+
+</thead>
+
+<tbody id="departures">
+
+<tr class="empty">
+    <td colspan="3">
+        Loading departures...
+    </td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+<strong id="timetable-label">
+    Scheduled departures · Earliest first
+</strong>
+
+This information is provided as a guide only and is not live bus tracking.
+Times are based on the published bus timetable and fixed timing points.
+Actual arrival times may vary. Please aim to arrive at your bus stop at
+least 5 minutes before the scheduled departure time shown.
+
+</footer>
+
+</main>
+
+
+<script>
+
+'use strict';
+
+
+/* STOKE GIFFORD / FRENCHAY CAMPUS */
+const ENTRIES=[{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"09:20","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"10:18","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"11:13","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"12:10","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"13:11","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"14:11","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"15:19","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"16:22","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"17:22","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"18:20","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"19:10","afterMidnight":false},{"stop":"Stop A","route":"19","direction":"Towards Bath Bus Station (from Bristol Parkway)","day":"weekday","time":"20:13","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"06:40","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"07:42","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"08:43","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"09:45","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"10:47","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"11:49","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"12:54","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"14:00","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"15:04","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"16:03","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"17:10","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"18:10","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"19:08","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"20:04","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"21:02","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"22:00","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"22:58","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"23:57","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"05:15","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"06:05","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"07:00","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"08:00","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"09:00","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"10:00","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"11:00","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"12:00","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"13:05","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"14:10","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"15:15","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"16:15","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"17:15","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"18:15","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"19:15","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"20:15","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"21:15","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"22:15","afterMidnight":false},{"stop":"Stop A","route":"72","direction":"Departs towards Temple Meads","day":"weekday","time":"23:15","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"01:05","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"02:15","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"03:25","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"04:30","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"05:45","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"06:55","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"08:10","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"08:54","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"09:34","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"10:10","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"10:46","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"11:06","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"11:28","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"11:49","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"12:11","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"12:33","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"12:53","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"13:20","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"13:39","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"14:01","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"14:22","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"14:43","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"15:07","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"15:34","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"15:51","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"16:13","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"16:34","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"16:54","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"17:22","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"17:50","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"18:06","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"18:24","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"18:46","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"19:05","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"19:30","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"19:56","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"20:30","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"21:00","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"21:29","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"21:58","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"22:18","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"22:48","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Arrives from Temple Meads (journey ends here)","day":"weekday","time":"23:29","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"01:10","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"02:20","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"03:30","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"04:40","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"05:52","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"07:05","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"08:00","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"08:30","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"09:05","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"09:40","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"10:00","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"10:20","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"10:40","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"11:00","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"11:20","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"11:40","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"12:00","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"12:20","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"12:40","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"13:03","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"13:30","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"13:49","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"14:11","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"14:32","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"14:53","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"15:17","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"15:44","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"16:01","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"16:23","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"16:44","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"17:04","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"17:32","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"18:00","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"18:16","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"18:34","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"18:56","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"19:15","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"19:40","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"20:05","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"20:35","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"21:05","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"21:35","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"22:05","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"22:35","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"23:00","afterMidnight":false},{"stop":"Stop A1","route":"70","direction":"Departs towards Temple Meads","day":"weekday","time":"00:05","afterMidnight":true},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"06:53","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"07:53","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"08:34","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"09:31","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"10:32","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"11:34","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"12:37","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"13:41","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"14:42","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"15:41","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"16:42","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"17:42","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"18:45","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"19:17","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"19:49","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"20:48","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Arrives from Bristol City Centre","day":"weekday","time":"21:48","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"07:00","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"08:00","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"08:40","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"09:39","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"10:40","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"11:44","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"12:47","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"13:50","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"14:50","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"15:56","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"16:56","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"17:57","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"18:55","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"19:55","afterMidnight":false},{"stop":"Stop B","route":"46","direction":"Departs towards Bristol City Centre","day":"weekday","time":"21:07","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"07:40","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"08:49","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"09:44","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"10:40","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"11:39","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"12:40","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"13:40","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"14:43","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"15:49","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"16:43","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"17:52","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"18:42","afterMidnight":false},{"stop":"Stop C","route":"19","direction":"Towards Bristol Parkway Station (from Bath)","day":"weekday","time":"19:38","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"00:55","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"01:25","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"01:55","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"02:25","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"02:55","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"03:25","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"03:55","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"04:25","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"04:55","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"05:24","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"05:54","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"06:19","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"06:38","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"06:58","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"07:18","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"07:39","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"08:00","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"08:20","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"08:41","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"09:02","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"09:23","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"09:46","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"10:02","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"10:17","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"10:33","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"10:50","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"11:05","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"11:22","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"11:38","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"11:54","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"12:09","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"12:24","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"12:40","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"12:55","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"13:10","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"13:25","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"13:40","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"13:55","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"14:11","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"14:25","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"14:40","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"14:55","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"15:09","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"15:24","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"15:38","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"15:53","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"16:08","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"16:22","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"16:37","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"16:52","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"17:09","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"17:25","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"17:41","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"17:58","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"18:12","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"18:27","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"18:40","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"18:55","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"19:08","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"19:23","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"19:37","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"19:51","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"20:10","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"20:30","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"20:50","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"21:08","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"21:26","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"21:45","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"22:05","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"22:24","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"22:42","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"23:02","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"23:23","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"23:43","afterMidnight":false},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"00:03","afterMidnight":true},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"00:28","afterMidnight":true},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"00:58","afterMidnight":true},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"01:28","afterMidnight":true},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"01:58","afterMidnight":true},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"02:28","afterMidnight":true},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"02:58","afterMidnight":true},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"03:28","afterMidnight":true},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"03:58","afterMidnight":true},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"04:28","afterMidnight":true},{"stop":"Stop D","route":"m1","direction":"Towards Cribbs Causeway","day":"weekday","time":"04:58","afterMidnight":true},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"05:58","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"06:33","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"06:53","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"07:13","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"07:39","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"08:03","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"08:24","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"08:43","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"08:44","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"08:54","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"09:04","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"09:23","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"09:40","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"10:00","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"10:20","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"10:40","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"11:00","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"11:20","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"11:40","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"12:00","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"12:20","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"12:41","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"13:01","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"13:21","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"13:41","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"14:01","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"14:21","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"14:42","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"15:03","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"15:26","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"15:46","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"16:06","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"16:44","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"17:11","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"17:30","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"17:59","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"18:30","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"18:49","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"19:15","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"19:34","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"19:54","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"20:15","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"20:50","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"21:29","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"22:10","afterMidnight":false},{"stop":"Stop D","route":"m3","direction":"Towards Emersons Green","day":"weekday","time":"22:50","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"06:03","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"06:34","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"07:14","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"07:39","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"08:09","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"08:39","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"09:13","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"09:33","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"09:53","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"10:13","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"10:34","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"10:54","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"11:14","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"11:34","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"11:54","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"12:14","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"12:34","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"12:54","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"13:14","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"13:34","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"13:54","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"14:14","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"14:34","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"14:54","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"15:15","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"15:35","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"15:55","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"16:15","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"16:35","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"16:56","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"17:15","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"17:35","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"17:55","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"18:15","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"18:36","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"18:56","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"19:26","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"19:56","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"20:31","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"21:11","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"21:50","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"22:30","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"23:14","afterMidnight":false},{"stop":"Stop D","route":"m4","direction":"Towards Cribbs Causeway","day":"saturday","time":"23:54","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"00:19","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"00:49","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"01:19","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"01:49","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"02:19","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"02:49","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"03:19","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"03:49","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"04:19","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"04:54","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"05:24","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"05:54","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"06:24","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"06:42","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"07:02","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"07:22","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"07:43","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"08:02","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"08:21","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"08:41","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"09:01","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"09:22","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"09:37","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"09:53","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"10:08","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"10:23","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"10:39","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"10:54","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"11:09","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"11:24","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"11:39","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"11:54","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"12:09","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"12:24","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"12:39","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"12:54","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"13:10","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"13:25","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"13:39","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"13:54","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"14:09","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"14:24","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"14:38","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"14:53","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"15:08","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"15:24","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"15:39","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"15:54","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"16:09","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"16:24","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"16:39","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"16:54","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"17:09","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"17:24","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"17:39","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"17:54","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"18:09","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"18:23","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"18:38","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"18:53","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"19:08","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"19:23","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"19:42","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"20:02","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"20:22","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"20:41","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"21:01","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"21:21","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"21:41","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"22:01","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"22:21","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"22:41","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"23:01","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"23:21","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"23:41","afterMidnight":false},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"00:01","afterMidnight":true},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"00:21","afterMidnight":true},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"00:51","afterMidnight":true},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"01:21","afterMidnight":true},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"01:51","afterMidnight":true},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"02:21","afterMidnight":true},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"02:51","afterMidnight":true},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"03:21","afterMidnight":true},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"03:51","afterMidnight":true},{"stop":"Stop E","route":"m1","direction":"Towards Hengrove Park (via Bristol City Centre)","day":"weekday","time":"04:21","afterMidnight":true},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"06:07","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"06:38","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"07:03","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"07:26","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"07:44","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"08:07","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"08:38","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"08:48","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"08:58","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"09:17","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"09:38","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"09:53","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"10:12","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"10:32","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"10:51","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"11:12","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"11:31","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"11:51","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"12:12","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"12:32","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"12:52","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"13:12","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"13:32","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"13:51","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"14:12","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"14:33","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"14:53","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"15:14","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"15:34","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"15:54","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"16:15","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"16:41","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"17:01","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"17:21","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"17:40","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"17:50","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"18:05","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"18:24","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"18:33","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"18:48","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"19:02","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"19:21","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"19:41","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"20:01","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"20:26","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"20:56","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"21:31","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"22:11","afterMidnight":false},{"stop":"Stop E","route":"m3","direction":"Towards Bristol City Centre","day":"weekday","time":"22:51","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"07:03","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"07:33","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"08:03","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"08:33","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"09:03","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"09:33","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"09:53","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"10:13","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"10:33","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"10:54","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"11:14","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"11:34","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"11:54","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"12:14","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"12:35","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"12:55","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"13:15","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"13:34","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"13:55","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"14:15","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"14:35","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"14:55","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"15:15","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"15:34","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"15:54","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"16:14","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"16:43","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"17:03","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"17:23","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"17:43","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"18:03","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"18:23","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"18:53","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"19:23","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"19:53","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"20:23","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"20:53","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"21:23","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"21:53","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"22:38","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"23:18","afterMidnight":false},{"stop":"Stop E","route":"m4","direction":"Towards Bristol City Centre","day":"saturday","time":"00:08","afterMidnight":true}];
+const UNKNOWN_SERVICE_DAYS=[["Stop A", "19", "Saturday"], ["Stop A", "19", "Sunday"], ["Stop A", "72", "Saturday"], ["Stop A", "72", "Sunday"], ["Stop A1", "70", "Monday - Friday"], ["Stop A1", "70", "Monday - Friday"], ["Stop A1", "70", "Saturday"], ["Stop A1", "70", "Sunday"], ["Stop B", "46", "Saturday"], ["Stop C", "19", "Saturday"], ["Stop C", "19", "Sunday"], ["Stop D", "m1", "Saturday"], ["Stop D", "m1", "Sunday"], ["Stop D", "m1", "Bank holidays"], ["Stop D", "m3", "Saturday"], ["Stop D", "m3", "Sunday"], ["Stop D", "m3", "Bank holidays"], ["Stop D", "m4", "Monday - Friday"], ["Stop D", "m4", "Sunday"], ["Stop E", "m1", "Saturday"], ["Stop E", "m1", "Sunday"], ["Stop E", "m1", "Bank holidays"], ["Stop E", "m3", "Saturday"], ["Stop E", "m3", "Sunday"], ["Stop E", "m3", "Bank holidays"], ["Stop E", "m4", "Monday - Friday"], ["Stop E", "m4", "Sunday"]];
+
+/* =================================================
+   BANK HOLIDAYS
+================================================= */
+
+const BANK_HOLIDAYS=[
+
+    /* 2026 */
+
+    "2026-01-01",
+    "2026-04-03",
+    "2026-04-06",
+    "2026-05-04",
+    "2026-05-25",
+    "2026-08-31",
+    "2026-12-25",
+    "2026-12-28",
+
+    /* 2027 */
+
+    "2027-01-01",
+    "2027-03-26",
+    "2027-03-29",
+    "2027-05-03",
+    "2027-05-31",
+    "2027-08-30",
+    "2027-12-27",
+    "2027-12-28"
+
+];
+
+
+/* =================================================
+   UK TIME
+================================================= */
+
+/*
+   Europe/London is used so the timetable automatically
+   handles GMT and British Summer Time regardless of the
+   timezone configured on the signage player.
+*/
+
+const ukParts=new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        timeZone:'Europe/London',
+        year:'numeric',
+        month:'2-digit',
+        day:'2-digit',
+        hour:'2-digit',
+        minute:'2-digit',
+        second:'2-digit',
+        hourCycle:'h23'
+    }
+);
+
+
+const ukClock=new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        timeZone:'Europe/London',
+        hour:'2-digit',
+        minute:'2-digit',
+        hourCycle:'h23'
+    }
+);
+
+
+/* =================================================
+   GET CURRENT UK DATE / TIME
+================================================= */
+
+function getUKNow(date){
+
+    const p=Object.fromEntries(
+        ukParts
+            .formatToParts(date)
+            .map(x=>[x.type,x.value])
+    );
+
+    return{
+
+        date:
+            `${p.year}-${p.month}-${p.day}`,
+
+        day:
+            new Date(
+                Date.UTC(
+                    +p.year,
+                    +p.month-1,
+                    +p.day
+                )
+            ).getUTCDay(),
+
+        seconds:
+            +p.hour*3600 +
+            +p.minute*60 +
+            +p.second
+
+    };
+
+}
+
+
+/* =================================================
+   DETERMINE OPERATING DAY
+================================================= */
+
+function operatingDay(now){return BANK_HOLIDAYS.includes(now.date)?'bankHoliday':now.day===0?'sunday':now.day===6?'saturday':'weekday';}
+function previousUKDay(now){const [y,m,d]=now.date.split('-').map(Number);const prev=new Date(Date.UTC(y,m-1,d-1));return {date:prev.toISOString().slice(0,10),day:prev.getUTCDay()};}
+function upcoming(now,type){
+ const previous=previousUKDay(now),previousType=operatingDay(previous);
+ // Special Christmas/New Year operating dates have no confirmed times in this dataset.
+ const special=date=>['12-24','12-25','12-26','12-28','12-31','01-01'].includes(date.slice(5));
+ const list=[];
+ for(const x of ENTRIES){
+  const [h,m]=x.time.split(':').map(Number),seconds=h*3600+m*60;
+  // Entries marked 'After midnight' belong to the following calendar day.
+  // Where the source also repeats the same early-morning time, display it only once.
+  const valid=(x.afterMidnight ? previousType===x.day&&!special(previous.date) : type===x.day&&!special(now.date));
+  if(!valid||seconds<now.seconds)continue;
+  list.push({code:x.route,stop:{route:x.route,direction:x.direction.startsWith('Arrives')?'Arrival':x.direction.startsWith('Departs')?'Departure':'Service',destination:x.direction,stopName:'UWE Frenchay Campus · '+x.stop},time:x.time,seconds});
+ }
+ const unique=new Map();for(const bus of list){const k=[bus.code,bus.stop.stopName,bus.stop.destination,bus.time].join('|');if(!unique.has(k))unique.set(k,bus);}
+ return [...unique.values()].sort((a,b)=>a.seconds-b.seconds||a.code.localeCompare(b.code));
+}
+
+/* =================================================
+   HTML HELPERS
+================================================= */
+
+function cell(text,className){
+
+    const el=
+        document.createElement('td');
+
+    if(className){
+        el.className=className;
+    }
+
+    if(text){
+        el.textContent=text;
+    }
+
+    return el;
+
+}
+
+
+function span(text,className){
+
+    const el=
+        document.createElement('span');
+
+    el.className=className;
+
+    el.textContent=text;
+
+    return el;
+
+}
+
+
+/* =================================================
+   RENDER BOARD
+================================================= */
+
+function render(date=new Date()){
+
+
+    /* ---------------------------------------------
+       CLOCK
+    --------------------------------------------- */
+
+    const clock=
+        document.getElementById('clock');
+
+    clock.textContent=
+        ukClock.format(date);
+
+    clock.dateTime=
+        date.toISOString();
+
+
+    /* ---------------------------------------------
+       CURRENT OPERATING DAY
+    --------------------------------------------- */
+
+    const now=
+        getUKNow(date);
+
+    const type=
+        operatingDay(now);
+
+    const buses=
+        upcoming(now,type);
+
+    const body=
+        document.getElementById(
+            'departures'
+        );
+
+
+    const fragment=
+        document.createDocumentFragment();
+
+
+    /* ---------------------------------------------
+       NO SERVICES
+    --------------------------------------------- */
+
+    if(!buses.length){
+
+        const row=
+            document.createElement('tr');
+
+        row.className='empty';
+
+
+        const td=cell('No confirmed scheduled times remaining today');
+
+        td.colSpan=3;
+
+
+        const detail=
+            document.createElement('small');
+
+
+        detail.textContent='Some operating days have no confirmed times in the supplied dataset. Please check the operator timetable.';
+
+        td.append(detail);
+
+        row.append(td);
+
+        fragment.append(row);
+
+    }
+
+
+    /* ---------------------------------------------
+       DISPLAY DEPARTURES
+    --------------------------------------------- */
+
+    buses.forEach(
+        (bus,index)=>{
+
+
+            const row=
+                document.createElement('tr');
+
+
+            /* BUS NUMBER */
+
+            const route=cell();
+
+
+            const badge=span(
+                bus.stop.route,
+                'route-badge'
+            );
+
+
+            route.append(
+                badge
+            );
+
+
+            route.append(
+                span(
+                    '• ' +
+                    bus.stop.direction,
+                    'direction'
+                )
+            );
+
+
+            /* DESTINATION */
+
+            const destination=
+                cell();
+
+
+            destination.append(
+
+                span(
+                    bus.stop.destination,
+                    'destination-name'
+                ),
+
+                span(
+                    bus.stop.stopName,
+                    'stop-detail'
+                )
+
+            );
+
+
+            /* DEPARTURE TIME */
+
+            const time=
+                cell(
+                    bus.time,
+                    'departure'
+                );
+
+
+            const remaining=
+                bus.seconds -
+                now.seconds;
+
+
+            const minutes=
+                Math.ceil(
+                    remaining/60
+                );
+
+
+            time.append(
+
+                span(
+
+                    remaining<=59
+
+                        ? 'Due now'
+
+                        : `${minutes} min${
+                            minutes===1
+                                ? ''
+                                : 's'
+                        }`,
+
+                    'remaining'
+
+                )
+
+            );
+
+
+            /* NEXT BUS */
+
+            if(index===0){
+
+                time.append(
+
+                    span(
+                        'Next bus',
+                        'next-label'
+                    )
+
+                );
+
+            }
+
+
+            row.append(
+                route,
+                destination,
+                time
+            );
+
+
+            fragment.append(
+                row
+            );
+
+        }
+
+    );
+
+
+    body.replaceChildren(
+        fragment
+    );
+
+
+    /* ---------------------------------------------
+       TIMETABLE LABEL
+    --------------------------------------------- */
+
+    document
+        .getElementById(
+            'timetable-label'
+        )
+        .textContent=
+
+        (
+            type==='weekday'
+
+                ? 'Monday - Friday timetable'
+
+                : type==='saturday'
+
+                    ? 'Saturday timetable'
+
+                    : type==='sunday'?'Sunday timetable':'Bank holiday timetable'
+        )
+
+        + ' · Earliest first';
+
+}
+
+
+/* =================================================
+   START
+================================================= */
+
+const footer=document.querySelector('.footer');
+function updateFooterSpace(){document.documentElement.style.setProperty('--footer-height',footer.getBoundingClientRect().height+'px');}
+updateFooterSpace();if(typeof ResizeObserver!=='undefined')new ResizeObserver(updateFooterSpace).observe(footer);else window.addEventListener('resize',updateFooterSpace);
+render();
+
+
+/*
+   Refresh every second.
+
+   This keeps both the clock and countdown
+   to the next buses current.
+*/
+
+setInterval(
+    ()=>render(),
+    1000
+);
+
+
+/*
+   Refresh immediately if the signage browser/tab
+   becomes active again.
+*/
+
+document.addEventListener(
+    'visibilitychange',
+    ()=>{
+
+        if(!document.hidden){
+            render();
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
