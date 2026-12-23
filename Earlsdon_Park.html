@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Earlsdon Park Bus Departures</title>
+
+<style>
+
+*{
+    box-sizing:border-box
+}
+
+html,body{
+    margin:0;
+    min-height:100%;
+    width:100%
+}
+
+body{
+    font-family:Calibri,Arial,Helvetica,sans-serif;
+    color:#222;
+    background:#fff
+}
+
+.board{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column
+}
+
+/* HEADER */
+
+.banner{
+    background:linear-gradient(100deg,#B973AA 0%,#877DBE 100%);
+    padding:18px 28px;
+    min-height:100px;
+    display:flex;
+    align-items:center;
+    flex-shrink:0
+}
+
+.clock{
+    color:white;
+    font-size:clamp(42px,6vw,64px);
+    font-weight:700;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-1px
+}
+
+
+/* TABLE */
+
+.table-wrap{
+    flex:1
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    text-align:left
+}
+
+col.bus{
+    width:16%
+}
+
+col.destination{
+    width:54%
+}
+
+col.time{
+    width:30%
+}
+
+thead th{
+    font-size:clamp(22px,3.5vw,38px);
+    color:#59595f;
+    padding:18px 20px;
+    font-weight:700;
+    background:white;
+    border-bottom:1px solid #e4e4e7
+}
+
+thead th:last-child{
+    text-align:right
+}
+
+tbody tr:nth-child(odd){
+    background:#e7e7e9
+}
+
+tbody tr:nth-child(even){
+    background:#fff
+}
+
+tbody td{
+    vertical-align:top;
+    padding:24px 20px;
+    font-size:clamp(21px,3vw,30px);
+    font-weight:700;
+    line-height:1.25;
+    overflow-wrap:break-word
+}
+
+
+/* ROUTE BADGE */
+
+.route-badge{
+    display:inline-block;
+    color:#fff;
+    background:#6b6b6b;
+    border-radius:6px;
+    padding:6px 10px;
+    line-height:1;
+    font-weight:700
+}
+
+
+/* DIRECTION */
+
+.direction{
+    display:block;
+    font-size:.7em;
+    color:#65616d;
+    margin-top:10px;
+    font-weight:600
+}
+
+
+/* DESTINATION */
+
+.destination-name{
+    display:block
+}
+
+.stop-detail{
+    display:block;
+    color:#68666d;
+    font-size:.66em;
+    font-weight:500;
+    margin-top:16px;
+    line-height:1.4
+}
+
+
+/* DEPARTURE TIME */
+
+.departure{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap
+}
+
+.remaining{
+    display:block;
+    color:#65517e;
+    font-size:.72em;
+    margin-top:12px;
+    font-weight:600
+}
+
+.next-label{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:#6b6b6b;
+    color:#fff;
+    border-radius:4px;
+    padding:4px 7px;
+    margin-top:12px
+}
+
+
+/* EMPTY / NO SERVICE */
+
+.empty td{
+    text-align:center;
+    padding:55px 24px;
+    font-weight:600;
+    white-space:normal
+}
+
+.empty small{
+    display:block;
+    font-size:.65em;
+    color:#666;
+    font-weight:400;
+    margin-top:12px
+}
+
+
+/* FOOTER */
+
+.footer{
+    padding:22px 24px;
+    color:#68666d;
+    font-size:15px;
+    line-height:1.5;
+    border-top:1px solid #ddd
+}
+
+.footer strong{
+    display:block;
+    color:#56505f;
+    margin-bottom:6px;
+    font-size:16px
+}
+
+
+/* LARGE SCREENS */
+
+@media(min-width:1100px){
+
+    col.bus{
+        width:13%
+    }
+
+    col.destination{
+        width:62%
+    }
+
+    col.time{
+        width:25%
+    }
+
+    tbody td{
+        padding-top:28px;
+        padding-bottom:28px
+    }
+}
+
+
+/* SMALL SCREENS */
+
+@media(max-width:500px){
+
+    .banner{
+        min-height:82px;
+        padding:18px
+    }
+
+    thead th{
+        padding:15px 12px;
+        font-size:21px
+    }
+
+    tbody td{
+        padding:22px 12px;
+        font-size:20px
+    }
+
+    col.bus{
+        width:19%
+    }
+
+    col.destination{
+        width:51%
+    }
+
+    col.time{
+        width:30%
+    }
+
+    .direction{
+        font-size:12px
+    }
+
+    .footer{
+        font-size:13px;
+        padding:18px 14px
+    }
+
+    .remaining{
+        font-size:14px
+    }
+}
+
+.table-wrap{padding-bottom:var(--footer-height,160px)}
+.footer{position:fixed;bottom:0;left:0;width:100%;z-index:1000;background:#fff}
+</style>
+</head>
+
+<body>
+
+<main class="board">
+
+
+<!-- CLOCK -->
+
+<header class="banner" aria-label="Current time">
+    <time id="clock" class="clock">--:--</time>
+</header>
+
+
+<!-- DEPARTURE BOARD -->
+
+<div class="table-wrap">
+
+<table aria-label="Upcoming Earlsdon Park buses, earliest departure first">
+
+<colgroup>
+    <col class="bus">
+    <col class="destination">
+    <col class="time">
+</colgroup>
+
+<thead>
+
+<tr>
+    <th scope="col">Bus</th>
+    <th scope="col">Destination</th>
+    <th scope="col">Time</th>
+</tr>
+
+</thead>
+
+<tbody id="departures">
+
+<tr class="empty">
+    <td colspan="3">
+        Loading departures...
+    </td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+<strong id="timetable-label">
+    Scheduled departures · Earliest first
+</strong>
+
+This information is provided as a guide only and is not live bus tracking.
+Times are based on the published bus timetable and fixed timing points.
+Actual arrival times may vary. Please aim to arrive at your bus stop at
+least 5 minutes before the scheduled departure time shown.
+
+</footer>
+
+</main>
+
+
+<script>
+
+'use strict';
+
+
+/* EARLSDON PARK */
+const ENTRIES=[{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"08:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"09:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"10:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"11:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"12:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"13:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"14:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"15:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"16:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"17:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"18:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"19:13"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"20:12"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"21:10"},{"stop":"Butts","route":"51","direction":"Towards Pool Meadow Bus Station (Coventry)","day":"weekday","time":"22:10"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"06:30"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"07:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"08:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"09:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"10:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"11:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"12:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"13:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"14:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"15:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"16:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"17:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"18:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"19:41"},{"stop":"Butts","route":"51","direction":"Towards University Hospital (via Longford)","day":"weekday","time":"20:41"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"05:24"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"05:59"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"06:24"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"06:46"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"06:56"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"07:22"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"07:32"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"07:51"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"08:00"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"08:22"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"08:42"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"09:05"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"09:15"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"09:36"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"09:56"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"10:16"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"10:36"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"10:56"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"11:16"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"11:36"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"11:56"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"12:16"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"12:36"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"12:56"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"13:16"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"13:36"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"13:56"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"14:16"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"14:36"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"14:56"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"15:16"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"15:36"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"15:56"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"16:16"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"16:36"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"16:56"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"17:16"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"17:38"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"18:02"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"18:26"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"19:05"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"19:45"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"20:35"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"21:35"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"22:35"},{"stop":"Vincent Street","route":"6","direction":"Towards Tanyard Farm","day":"weekday","time":"23:35"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"05:44"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"06:14"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"06:34"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"07:09"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"07:42"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"08:10"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"08:32"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"08:52"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"09:25"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"09:46"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"10:06"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"10:26"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"10:46"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"11:06"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"11:26"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"11:46"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"12:06"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"12:26"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"12:46"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"13:06"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"13:26"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"13:46"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"14:06"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"14:26"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"14:46"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"15:06"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"15:26"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"15:46"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"16:06"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"16:26"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"16:46"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"17:06"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"17:26"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"17:50"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"18:14"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"18:46"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"19:25"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"20:05"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"21:05"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"22:05"},{"stop":"Vincent Street","route":"6A","direction":"Towards Tanyard Farm","day":"weekday","time":"23:05"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"09:11"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"09:41"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"10:11"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"10:41"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"11:11"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"11:41"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"12:11"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"12:41"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"13:11"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"13:41"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"14:11"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"14:41"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"15:11"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"15:41"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"15:56"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"16:11"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"16:26"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"16:41"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"16:56"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"17:11"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"17:26"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"17:41"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"17:56"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"18:14"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"18:44"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"19:14"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"19:44"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"20:14"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"21:14"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"22:14"},{"stop":"Vincent Street","route":"14","direction":"Towards University of Warwick","day":"weekday","time":"23:14"},{"stop":"Vincent Street","route":"14A","direction":"Towards University of Warwick","day":"weekday","time":"05:41"},{"stop":"Vincent Street","route":"14A","direction":"Towards University of Warwick","day":"weekday","time":"06:11"},{"stop":"Vincent Street","route":"14A","direction":"Towards University of Warwick","day":"weekday","time":"06:41"},{"stop":"Vincent Street","route":"14A","direction":"Towards University of Warwick","day":"weekday","time":"07:11"},{"stop":"Vincent Street","route":"14A","direction":"Towards University of Warwick","day":"weekday","time":"07:41"},{"stop":"Vincent Street","route":"14A","direction":"Towards University of Warwick","day":"weekday","time":"08:11"},{"stop":"Vincent Street","route":"14A","direction":"Towards University of Warwick","day":"weekday","time":"08:41"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"07:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"08:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"08:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"09:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"09:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"10:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"10:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"11:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"11:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"12:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"12:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"13:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"13:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"14:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"14:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"15:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"15:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"16:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"16:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"17:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"17:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"18:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"18:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"19:00"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"19:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"20:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"21:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"22:30"},{"stop":"Vincent Street","route":"18","direction":"Towards Tile Hill South (via Canley)","day":"sunday","time":"23:30"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"06:04"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"07:04"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"08:22"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"09:24"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"10:24"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"11:24"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"12:24"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"13:24"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"14:24"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"15:24"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"16:29"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"17:14"},{"stop":"Vincent Street","route":"188","direction":"Towards Solihull","day":"weekday","time":"19:08"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"05:47"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"06:35"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"07:01"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"07:09"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"07:33"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"07:55"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:14"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:34"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:52"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"09:13"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"09:34"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"09:59"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"10:21"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"10:41"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"11:01"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"11:21"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"11:41"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"12:01"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"12:21"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"12:40"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"13:00"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"13:20"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"13:40"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"14:00"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"14:20"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"14:40"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"15:00"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"15:20"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"15:41"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"16:01"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"16:21"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"16:41"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"17:01"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"17:21"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"17:41"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"18:01"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"18:21"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"18:43"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"19:05"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"19:29"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"20:10"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"20:50"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"21:50"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"22:50"},{"stop":"Vincent Street","route":"6","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"23:50"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"06:13"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"06:51"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"07:22"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"07:43"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:06"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:25"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:43"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"09:03"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"09:26"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"09:48"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"10:11"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"10:31"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"10:51"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"11:11"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"11:31"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"11:51"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"12:11"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"12:31"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"12:51"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"13:11"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"13:31"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"13:51"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"14:11"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"14:31"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"14:51"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"15:11"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"15:31"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"15:51"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"16:11"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"16:32"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"16:51"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"17:11"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"17:31"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"17:51"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"18:11"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"18:30"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"18:52"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"19:18"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"19:53"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"20:30"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"21:20"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"22:20"},{"stop":"Vincent Street","route":"6A","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"23:20"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"06:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"06:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"07:00"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"07:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"07:30"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"07:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:00"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:30"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"09:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"09:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"10:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"10:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"11:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"11:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"12:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"12:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"13:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"13:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"14:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"14:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"15:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"15:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"16:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"16:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"17:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"17:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"18:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"18:45"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"19:15"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"19:39"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"20:09"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"20:39"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"21:39"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"22:39"},{"stop":"Vincent Street","route":"14","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"23:39"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"07:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"08:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"09:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"09:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"10:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"10:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"11:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"11:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"12:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"12:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"13:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"13:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"14:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"14:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"15:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"15:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"16:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"16:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"17:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"17:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"18:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"18:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"19:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"19:46"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"20:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"21:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"22:16"},{"stop":"Vincent Street","route":"18","direction":"Towards Coventry (Pool Meadow)","day":"sunday","time":"23:16"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"08:26"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"09:24"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"10:22"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"11:29"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"12:29"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"13:29"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"14:34"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"15:34"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"16:34"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"17:47"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"18:43"},{"stop":"Vincent Street","route":"188","direction":"Towards Coventry (Pool Meadow)","day":"weekday","time":"19:37"}];
+const UNKNOWN_SERVICE_DAYS=[["Butts", "51", "Saturday"], ["Butts", "51", "Saturday"], ["Vincent Street", "6", "Saturday"], ["Vincent Street", "6", "Sunday"], ["Vincent Street", "6", "Bank holidays"], ["Vincent Street", "6A", "Saturday"], ["Vincent Street", "6A", "Sunday"], ["Vincent Street", "6A", "Bank holidays"], ["Vincent Street", "14", "Saturday"], ["Vincent Street", "14", "Sunday"], ["Vincent Street", "14", "Bank holidays"], ["Vincent Street", "14A", "Saturday"], ["Vincent Street", "14A", "Sunday"], ["Vincent Street", "14A", "Bank holidays"], ["Vincent Street", "18", "Monday - Friday"], ["Vincent Street", "18", "Saturday"], ["Vincent Street", "18", "Bank holidays"], ["Vincent Street", "18A", "Monday - Friday"], ["Vincent Street", "188", "Saturday"], ["Vincent Street", "6", "Saturday"], ["Vincent Street", "6", "Sunday"], ["Vincent Street", "6", "Bank holidays"], ["Vincent Street", "6A", "Saturday"], ["Vincent Street", "6A", "Sunday"], ["Vincent Street", "6A", "Bank holidays"], ["Vincent Street", "14", "Saturday"], ["Vincent Street", "14", "Sunday"], ["Vincent Street", "14", "Bank holidays"], ["Vincent Street", "14A", "Saturday"], ["Vincent Street", "14A", "Sunday"], ["Vincent Street", "14A", "Bank holidays"], ["Vincent Street", "18", "Monday - Friday"], ["Vincent Street", "18", "Saturday"], ["Vincent Street", "18", "Bank holidays"], ["Vincent Street", "18A", "Monday - Friday"], ["Vincent Street", "188", "Saturday"]];
+
+/* =================================================
+   BANK HOLIDAYS
+================================================= */
+
+const BANK_HOLIDAYS=[
+
+    /* 2026 */
+
+    "2026-01-01",
+    "2026-04-03",
+    "2026-04-06",
+    "2026-05-04",
+    "2026-05-25",
+    "2026-08-31",
+    "2026-12-25",
+    "2026-12-28",
+
+    /* 2027 */
+
+    "2027-01-01",
+    "2027-03-26",
+    "2027-03-29",
+    "2027-05-03",
+    "2027-05-31",
+    "2027-08-30",
+    "2027-12-27",
+    "2027-12-28"
+
+];
+
+
+/* =================================================
+   UK TIME
+================================================= */
+
+/*
+   Europe/London is used so the timetable automatically
+   handles GMT and British Summer Time regardless of the
+   timezone configured on the signage player.
+*/
+
+const ukParts=new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        timeZone:'Europe/London',
+        year:'numeric',
+        month:'2-digit',
+        day:'2-digit',
+        hour:'2-digit',
+        minute:'2-digit',
+        second:'2-digit',
+        hourCycle:'h23'
+    }
+);
+
+
+const ukClock=new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        timeZone:'Europe/London',
+        hour:'2-digit',
+        minute:'2-digit',
+        hourCycle:'h23'
+    }
+);
+
+
+/* =================================================
+   GET CURRENT UK DATE / TIME
+================================================= */
+
+function getUKNow(date){
+
+    const p=Object.fromEntries(
+        ukParts
+            .formatToParts(date)
+            .map(x=>[x.type,x.value])
+    );
+
+    return{
+
+        date:
+            `${p.year}-${p.month}-${p.day}`,
+
+        day:
+            new Date(
+                Date.UTC(
+                    +p.year,
+                    +p.month-1,
+                    +p.day
+                )
+            ).getUTCDay(),
+
+        seconds:
+            +p.hour*3600 +
+            +p.minute*60 +
+            +p.second
+
+    };
+
+}
+
+
+/* =================================================
+   DETERMINE OPERATING DAY
+================================================= */
+
+function operatingDay(now){return BANK_HOLIDAYS.includes(now.date)?'bankHoliday':now.day===0?'sunday':now.day===6?'saturday':'weekday';}
+function upcoming(now,type){
+ // Only exact times supplied in the workbook are displayed.
+ // Holiday schedules have no confirmed departure times.
+ if(type==='bankHoliday')return [];
+ const special=['12-24','12-25','12-26','12-28','12-31','01-01'].includes(now.date.slice(5));
+ if(special)return [];
+ return ENTRIES.filter(x=>x.day===type).map(x=>{
+ const [h,m]=x.time.split(':').map(Number);
+ return {code:x.route,stop:{route:x.route,direction:x.direction.includes('Coventry')?'Coventry-bound':'Outbound',destination:x.direction,stopName:x.stop},time:x.time,seconds:h*3600+m*60};
+ }).filter(x=>x.seconds>=now.seconds).sort((a,b)=>a.seconds-b.seconds||a.code.localeCompare(b.code));
+}
+
+/* =================================================
+   HTML HELPERS
+================================================= */
+
+function cell(text,className){
+
+    const el=
+        document.createElement('td');
+
+    if(className){
+        el.className=className;
+    }
+
+    if(text){
+        el.textContent=text;
+    }
+
+    return el;
+
+}
+
+
+function span(text,className){
+
+    const el=
+        document.createElement('span');
+
+    el.className=className;
+
+    el.textContent=text;
+
+    return el;
+
+}
+
+
+/* =================================================
+   RENDER BOARD
+================================================= */
+
+function render(date=new Date()){
+
+
+    /* ---------------------------------------------
+       CLOCK
+    --------------------------------------------- */
+
+    const clock=
+        document.getElementById('clock');
+
+    clock.textContent=
+        ukClock.format(date);
+
+    clock.dateTime=
+        date.toISOString();
+
+
+    /* ---------------------------------------------
+       CURRENT OPERATING DAY
+    --------------------------------------------- */
+
+    const now=
+        getUKNow(date);
+
+    const type=
+        operatingDay(now);
+
+    const buses=
+        upcoming(now,type);
+
+    const body=
+        document.getElementById(
+            'departures'
+        );
+
+
+    const fragment=
+        document.createDocumentFragment();
+
+
+    /* ---------------------------------------------
+       NO SERVICES
+    --------------------------------------------- */
+
+    if(!buses.length){
+
+        const row=
+            document.createElement('tr');
+
+        row.className='empty';
+
+
+        const td=cell('No confirmed scheduled times remaining today');
+
+        td.colSpan=3;
+
+
+        const detail=
+            document.createElement('small');
+
+
+        detail.textContent='Some services run without confirmed times in the supplied dataset. Check the operator timetable.';
+
+        td.append(detail);
+
+        row.append(td);
+
+        fragment.append(row);
+
+    }
+
+
+    /* ---------------------------------------------
+       DISPLAY DEPARTURES
+    --------------------------------------------- */
+
+    buses.forEach(
+        (bus,index)=>{
+
+
+            const row=
+                document.createElement('tr');
+
+
+            /* BUS NUMBER */
+
+            const route=cell();
+
+
+            const badge=span(
+                bus.stop.route,
+                'route-badge'
+            );
+
+
+            route.append(
+                badge
+            );
+
+
+            route.append(
+                span(
+                    '• ' +
+                    bus.stop.direction,
+                    'direction'
+                )
+            );
+
+
+            /* DESTINATION */
+
+            const destination=
+                cell();
+
+
+            destination.append(
+
+                span(
+                    bus.stop.destination,
+                    'destination-name'
+                ),
+
+                span(
+                    bus.stop.stopName,
+                    'stop-detail'
+                )
+
+            );
+
+
+            /* DEPARTURE TIME */
+
+            const time=
+                cell(
+                    bus.time,
+                    'departure'
+                );
+
+
+            const remaining=
+                bus.seconds -
+                now.seconds;
+
+
+            const minutes=
+                Math.ceil(
+                    remaining/60
+                );
+
+
+            time.append(
+
+                span(
+
+                    remaining<=59
+
+                        ? 'Due now'
+
+                        : `${minutes} min${
+                            minutes===1
+                                ? ''
+                                : 's'
+                        }`,
+
+                    'remaining'
+
+                )
+
+            );
+
+
+            /* NEXT BUS */
+
+            if(index===0){
+
+                time.append(
+
+                    span(
+                        'Next bus',
+                        'next-label'
+                    )
+
+                );
+
+            }
+
+
+            row.append(
+                route,
+                destination,
+                time
+            );
+
+
+            fragment.append(
+                row
+            );
+
+        }
+
+    );
+
+
+    body.replaceChildren(
+        fragment
+    );
+
+
+    /* ---------------------------------------------
+       TIMETABLE LABEL
+    --------------------------------------------- */
+
+    document
+        .getElementById(
+            'timetable-label'
+        )
+        .textContent=
+
+        (
+            type==='weekday'
+
+                ? 'Monday - Friday timetable'
+
+                : type==='saturday'
+
+                    ? 'Saturday timetable'
+
+                    : type==='sunday'?'Sunday timetable':'Bank holiday timetable'
+        )
+
+        + ' · Earliest first';
+
+}
+
+
+/* =================================================
+   START
+================================================= */
+
+const footer=document.querySelector('.footer');
+function updateFooterSpace(){document.documentElement.style.setProperty('--footer-height',footer.getBoundingClientRect().height+'px');}
+updateFooterSpace();if(typeof ResizeObserver!=='undefined')new ResizeObserver(updateFooterSpace).observe(footer);else window.addEventListener('resize',updateFooterSpace);
+render();
+
+
+/*
+   Refresh every second.
+
+   This keeps both the clock and countdown
+   to the next buses current.
+*/
+
+setInterval(
+    ()=>render(),
+    1000
+);
+
+
+/*
+   Refresh immediately if the signage browser/tab
+   becomes active again.
+*/
+
+document.addEventListener(
+    'visibilitychange',
+    ()=>{
+
+        if(!document.hidden){
+            render();
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
