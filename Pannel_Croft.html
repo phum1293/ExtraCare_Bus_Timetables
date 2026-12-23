@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Pannel Croft Village Bus Departures</title>
+
+<style>
+
+*{
+    box-sizing:border-box
+}
+
+html,body{
+    margin:0;
+    min-height:100%;
+    width:100%
+}
+
+body{
+    font-family:Calibri,Arial,Helvetica,sans-serif;
+    color:#222;
+    background:#fff
+}
+
+.board{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column
+}
+
+/* HEADER */
+
+.banner{
+    background:linear-gradient(100deg,#B973AA 0%,#877DBE 100%);
+    padding:18px 28px;
+    min-height:100px;
+    display:flex;
+    align-items:center;
+    flex-shrink:0
+}
+
+.clock{
+    color:white;
+    font-size:clamp(42px,6vw,64px);
+    font-weight:700;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-1px
+}
+
+
+/* TABLE */
+
+.table-wrap{
+    flex:1;
+    padding-bottom:var(--footer-height,160px)
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    text-align:left
+}
+
+col.bus{
+    width:16%
+}
+
+col.destination{
+    width:54%
+}
+
+col.time{
+    width:30%
+}
+
+thead th{
+    font-size:clamp(22px,3.5vw,38px);
+    color:#59595f;
+    padding:18px 20px;
+    font-weight:700;
+    background:white;
+    border-bottom:1px solid #e4e4e7
+}
+
+thead th:last-child{
+    text-align:right
+}
+
+tbody tr:nth-child(odd){
+    background:#e7e7e9
+}
+
+tbody tr:nth-child(even){
+    background:#fff
+}
+
+tbody td{
+    vertical-align:top;
+    padding:24px 20px;
+    font-size:clamp(21px,3vw,30px);
+    font-weight:700;
+    line-height:1.25;
+    overflow-wrap:break-word
+}
+
+
+/* 54 GREY LINE BADGE */
+
+.route-badge{
+    display:inline-block;
+    color:#fff;
+    background:#6b6b6b;
+    border-radius:6px;
+    padding:6px 10px;
+    line-height:1;
+    font-weight:700
+}
+
+
+/* DIRECTION */
+
+.direction{
+    display:block;
+    font-size:.7em;
+    color:#65616d;
+    margin-top:10px;
+    font-weight:600
+}
+
+
+/* DESTINATION */
+
+.destination-name{
+    display:block
+}
+
+.stop-detail{
+    display:block;
+    color:#68666d;
+    font-size:.66em;
+    font-weight:500;
+    margin-top:16px;
+    line-height:1.4
+}
+
+
+/* DEPARTURE TIME */
+
+.departure{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap
+}
+
+.remaining{
+    display:block;
+    color:#65517e;
+    font-size:.72em;
+    margin-top:12px;
+    font-weight:600
+}
+
+.next-label{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:#6b6b6b;
+    color:#fff;
+    border-radius:4px;
+    padding:4px 7px;
+    margin-top:12px
+}
+
+
+/* EMPTY / NO SERVICE */
+
+.empty td{
+    text-align:center;
+    padding:55px 24px;
+    font-weight:600;
+    white-space:normal
+}
+
+.empty small{
+    display:block;
+    font-size:.65em;
+    color:#666;
+    font-weight:400;
+    margin-top:12px
+}
+
+
+/* FOOTER */
+
+.footer{
+    position:fixed;bottom:0;left:0;width:100%;z-index:1000;background:#fff;
+    padding:22px 24px;
+    color:#68666d;
+    font-size:15px;
+    line-height:1.5;
+    border-top:1px solid #ddd
+}
+
+.footer strong{
+    display:block;
+    color:#56505f;
+    margin-bottom:6px;
+    font-size:16px
+}
+
+
+/* LARGE SCREENS */
+
+@media(min-width:1100px){
+
+    col.bus{
+        width:13%
+    }
+
+    col.destination{
+        width:62%
+    }
+
+    col.time{
+        width:25%
+    }
+
+    tbody td{
+        padding-top:28px;
+        padding-bottom:28px
+    }
+}
+
+
+/* SMALL SCREENS */
+
+@media(max-width:500px){
+
+    .banner{
+        min-height:82px;
+        padding:18px
+    }
+
+    thead th{
+        padding:15px 12px;
+        font-size:21px
+    }
+
+    tbody td{
+        padding:22px 12px;
+        font-size:20px
+    }
+
+    col.bus{
+        width:19%
+    }
+
+    col.destination{
+        width:51%
+    }
+
+    col.time{
+        width:30%
+    }
+
+    .direction{
+        font-size:12px
+    }
+
+    .footer{
+        font-size:13px;
+        padding:18px 14px
+    }
+
+    .remaining{
+        font-size:14px
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="board">
+
+
+<!-- CLOCK -->
+
+<header class="banner" aria-label="Current time">
+    <time id="clock" class="clock">--:--</time>
+</header>
+
+
+<!-- DEPARTURE BOARD -->
+
+<div class="table-wrap">
+
+<table aria-label="Upcoming Pannel Croft Village buses, earliest departure first">
+
+<colgroup>
+    <col class="bus">
+    <col class="destination">
+    <col class="time">
+</colgroup>
+
+<thead>
+
+<tr>
+    <th scope="col">Bus</th>
+    <th scope="col">Destination</th>
+    <th scope="col">Time</th>
+</tr>
+
+</thead>
+
+<tbody id="departures">
+
+<tr class="empty">
+    <td colspan="3">
+        Loading departures...
+    </td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+<strong id="timetable-label">
+    Scheduled departures · Earliest first
+</strong>
+
+This information is provided as a guide only and is not live bus tracking.
+Times are based on the published bus timetable and fixed timing points.
+Actual arrival times may vary. Please aim to arrive at your bus stop at
+least 5 minutes before the scheduled departure time shown.
+
+</footer>
+
+</main>
+
+
+<script>
+'use strict';
+const DATA=[{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"06:43","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"07:03","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"07:21","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"07:36","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"07:50","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"08:05","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"08:25","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"08:45","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"09:05","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"09:25","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"09:45","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"10:05","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"10:25","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"10:45","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"11:05","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"11:25","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"11:45","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"12:05","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"12:25","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"12:45","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"13:05","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"13:25","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"13:45","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"14:05","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"14:25","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"14:45","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"15:05","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"15:25","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"15:45","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"16:05","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"16:25","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"16:45","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"17:05","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"17:25","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"17:45","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"18:06","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"18:26","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"18:46","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"19:08","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"19:38","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"20:08","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"20:38","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"21:20","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"22:20","after":false},{"code":"NWMGJDJT","route":"52","destination":"Birmingham","time":"23:20","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"06:31","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"07:02","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"07:22","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"07:42","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"07:57","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"08:13","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"08:27","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"08:48","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"09:08","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"09:28","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"09:48","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"10:08","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"10:28","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"10:48","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"11:08","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"11:28","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"11:48","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"12:08","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"12:28","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"12:48","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"13:08","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"13:28","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"13:48","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"14:08","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"14:28","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"14:48","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"15:08","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"15:29","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"15:49","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"16:09","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"16:29","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"16:49","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"17:09","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"17:29","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"17:49","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"18:09","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"18:29","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"18:48","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"19:08","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"19:28","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"19:57","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"20:27","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"20:57","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"21:37","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"22:37","after":false},{"code":"NWMGJDJW","route":"52","destination":"Perry Beeches","time":"23:37","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"00:11","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"01:11","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"05:05","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"05:35","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"06:05","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"06:28","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"06:49","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"07:09","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"07:26","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"07:40","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"07:52","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"08:04","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"08:16","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"08:28","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"08:40","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"08:52","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"09:04","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"09:16","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"09:29","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"09:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"09:53","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"10:05","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"10:17","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"10:29","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"10:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"10:53","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"11:05","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"11:17","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"11:29","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"11:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"11:53","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"12:05","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"12:17","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"12:29","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"12:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"12:53","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"13:05","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"13:17","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"13:29","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"13:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"13:53","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"14:05","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"14:17","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"14:29","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"14:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"14:53","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"15:05","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"15:17","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"15:29","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"15:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"15:53","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"16:06","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"16:16","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"16:26","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"16:36","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"16:46","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"16:56","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"17:06","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"17:16","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"17:26","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"17:38","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"17:50","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"18:02","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"18:13","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"18:25","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"18:37","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"18:50","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"19:05","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"19:20","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"19:40","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"19:59","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"20:20","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"20:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"21:11","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"21:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"22:11","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"22:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"23:11","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"23:41","after":false},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"00:11","after":true},{"code":"NWMGJAGM","route":"7","destination":"Perry Common","time":"01:11","after":true},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"04:52","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"05:22","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"05:52","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"06:17","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"06:37","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"06:56","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"07:11","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"07:25","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"07:37","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"07:49","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"08:01","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"08:13","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"08:25","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"08:37","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"08:49","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"09:01","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"09:13","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"09:25","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"09:37","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"09:49","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"10:00","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"10:12","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"10:24","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"10:36","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"10:48","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"11:00","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"11:12","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"11:24","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"11:36","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"11:48","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"12:00","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"12:12","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"12:24","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"12:36","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"12:48","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"13:00","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"13:12","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"13:24","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"13:36","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"13:48","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"14:00","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"14:12","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"14:24","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"14:36","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"14:48","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"15:00","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"15:12","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"15:24","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"15:35","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"15:45","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"15:55","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"16:05","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"16:15","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"16:25","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"16:35","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"16:45","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"16:55","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"17:06","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"17:18","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"17:30","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"17:42","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"17:54","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"18:06","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"18:19","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"18:32","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"18:48","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"19:05","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"19:25","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"19:46","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"20:06","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"20:29","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"21:00","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"21:30","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"22:00","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"22:30","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"23:00","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"23:30","after":false},{"code":"NWMGJAGP","route":"7","destination":"Birmingham","time":"00:00","after":true}];
+const STOPS={'NWMGJDJT':{street:'Farm Street',direction:'Towards Birmingham'},'NWMGJDJW':{street:'Farm Street',direction:'Towards Perry Beeches'},'NWMGJAGM':{street:'Summer Lane',direction:'Towards Perry Common'},'NWMGJAGP':{street:'Summer Lane',direction:'Towards Birmingham'}};
+const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const clockFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const HOLIDAYS=new Set(['2026-12-25','2026-12-28','2027-01-01','2027-03-26','2027-03-29','2027-05-03','2027-05-31','2027-08-30','2027-12-27','2027-12-28']);
+function parts(d){const p=Object.fromEntries(fmt.formatToParts(d).map(x=>[x.type,x.value]));const date=`${p.year}-${p.month}-${p.day}`;return {date,day:new Date(date+'T12:00:00Z').getUTCDay(),seconds:Number(p.hour)*3600+Number(p.minute)*60+Number(p.second)};}
+function previous(info){const d=new Date(info.date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);return {date:d.toISOString().slice(0,10),day:d.getUTCDay()};}
+function runs(day){return day.day>=1&&day.day<=5&&!HOLIDAYS.has(day.date);}
+function upcoming(now){const prev=previous(now);return DATA.flatMap(b=>{const [h,m]=b.time.split(':').map(Number),seconds=h*3600+m*60;const day=b.after?prev:now;if(!runs(day)||seconds<now.seconds)return [];return [{...b,seconds}];}).sort((a,b)=>a.seconds-b.seconds||a.route.localeCompare(b.route));}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function render(d=new Date()){
+ document.getElementById('clock').textContent=clockFmt.format(d);
+ const now=parts(d),buses=upcoming(now),frag=document.createDocumentFragment();
+ if(!buses.length){const tr=el('tr',undefined,'empty'),td=el('td','No confirmed scheduled departures available at present.');td.colSpan=3;tr.append(td);frag.append(tr);}
+ buses.forEach((b,i)=>{const tr=el('tr'),r=el('td'),dest=el('td'),time=el('td',b.time,'departure'),stop=STOPS[b.code];
+ r.append(el('span',b.route,'route-badge'),el('span','• '+stop.direction,'direction'));
+ dest.append(el('span',b.destination,'destination-name'),el('span',stop.street,'stop-detail'));
+ const mins=Math.max(0,Math.ceil((b.seconds-now.seconds)/60));time.append(el('span',mins===0?'Due now':`${mins} min${mins===1?'':'s'}`,'remaining'));
+ if(i===0)time.append(el('span','NEXT BUS','next-label'));
+ tr.append(r,dest,time);frag.append(tr);});
+ document.getElementById('departures').replaceChildren(frag);
+}
+const footer=document.querySelector('.footer');function sizeFooter(){document.documentElement.style.setProperty('--footer-height',(footer.offsetHeight+12)+'px');}
+sizeFooter();window.addEventListener('resize',sizeFooter);if(typeof ResizeObserver!=='undefined')new ResizeObserver(sizeFooter).observe(footer);
+render();setInterval(render,15000);
+</script>
+</body>
+</html>
