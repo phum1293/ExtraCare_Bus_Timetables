@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Hagley Road Village Bus Departures</title>
+
+<style>
+
+*{
+    box-sizing:border-box
+}
+
+html,body{
+    margin:0;
+    min-height:100%;
+    width:100%
+}
+
+body{
+    font-family:Calibri,Arial,Helvetica,sans-serif;
+    color:#222;
+    background:#fff
+}
+
+.board{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column
+}
+
+/* HEADER */
+
+.banner{
+    background:linear-gradient(100deg,#B973AA 0%,#877DBE 100%);
+    padding:18px 28px;
+    min-height:100px;
+    display:flex;
+    align-items:center;
+    flex-shrink:0
+}
+
+.clock{
+    color:white;
+    font-size:clamp(42px,6vw,64px);
+    font-weight:700;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-1px
+}
+
+
+/* TABLE */
+
+.table-wrap{
+    flex:1;
+    padding-bottom:var(--footer-height,160px)
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    text-align:left
+}
+
+col.bus{
+    width:16%
+}
+
+col.destination{
+    width:54%
+}
+
+col.time{
+    width:30%
+}
+
+thead th{
+    font-size:clamp(22px,3.5vw,38px);
+    color:#59595f;
+    padding:18px 20px;
+    font-weight:700;
+    background:white;
+    border-bottom:1px solid #e4e4e7
+}
+
+thead th:last-child{
+    text-align:right
+}
+
+tbody tr:nth-child(odd){
+    background:#e7e7e9
+}
+
+tbody tr:nth-child(even){
+    background:#fff
+}
+
+tbody td{
+    vertical-align:top;
+    padding:24px 20px;
+    font-size:clamp(21px,3vw,30px);
+    font-weight:700;
+    line-height:1.25;
+    overflow-wrap:break-word
+}
+
+
+/* 54 GREY LINE BADGE */
+
+.route-badge{
+    display:inline-block;
+    color:#fff;
+    background:#6b6b6b;
+    border-radius:6px;
+    padding:6px 10px;
+    line-height:1;
+    font-weight:700
+}
+
+
+/* DIRECTION */
+
+.direction{
+    display:block;
+    font-size:.7em;
+    color:#65616d;
+    margin-top:10px;
+    font-weight:600
+}
+
+
+/* DESTINATION */
+
+.destination-name{
+    display:block
+}
+
+.stop-detail{
+    display:block;
+    color:#68666d;
+    font-size:.66em;
+    font-weight:500;
+    margin-top:16px;
+    line-height:1.4
+}
+
+
+/* DEPARTURE TIME */
+
+.departure{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap
+}
+
+.remaining{
+    display:block;
+    color:#65517e;
+    font-size:.72em;
+    margin-top:12px;
+    font-weight:600
+}
+
+.next-label{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:#6b6b6b;
+    color:#fff;
+    border-radius:4px;
+    padding:4px 7px;
+    margin-top:12px
+}
+
+
+/* EMPTY / NO SERVICE */
+
+.empty td{
+    text-align:center;
+    padding:55px 24px;
+    font-weight:600;
+    white-space:normal
+}
+
+.empty small{
+    display:block;
+    font-size:.65em;
+    color:#666;
+    font-weight:400;
+    margin-top:12px
+}
+
+
+/* FOOTER */
+
+.footer{
+    position:fixed;bottom:0;left:0;width:100%;z-index:1000;background:#fff;
+    padding:22px 24px;
+    color:#68666d;
+    font-size:15px;
+    line-height:1.5;
+    border-top:1px solid #ddd
+}
+
+.footer strong{
+    display:block;
+    color:#56505f;
+    margin-bottom:6px;
+    font-size:16px
+}
+
+
+/* LARGE SCREENS */
+
+@media(min-width:1100px){
+
+    col.bus{
+        width:13%
+    }
+
+    col.destination{
+        width:62%
+    }
+
+    col.time{
+        width:25%
+    }
+
+    tbody td{
+        padding-top:28px;
+        padding-bottom:28px
+    }
+}
+
+
+/* SMALL SCREENS */
+
+@media(max-width:500px){
+
+    .banner{
+        min-height:82px;
+        padding:18px
+    }
+
+    thead th{
+        padding:15px 12px;
+        font-size:21px
+    }
+
+    tbody td{
+        padding:22px 12px;
+        font-size:20px
+    }
+
+    col.bus{
+        width:19%
+    }
+
+    col.destination{
+        width:51%
+    }
+
+    col.time{
+        width:30%
+    }
+
+    .direction{
+        font-size:12px
+    }
+
+    .footer{
+        font-size:13px;
+        padding:18px 14px
+    }
+
+    .remaining{
+        font-size:14px
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="board">
+
+
+<!-- CLOCK -->
+
+<header class="banner" aria-label="Current time">
+    <time id="clock" class="clock">--:--</time>
+</header>
+
+
+<!-- DEPARTURE BOARD -->
+
+<div class="table-wrap">
+
+<table aria-label="Upcoming Hagley Road Village buses, earliest departure first">
+
+<colgroup>
+    <col class="bus">
+    <col class="destination">
+    <col class="time">
+</colgroup>
+
+<thead>
+
+<tr>
+    <th scope="col">Bus</th>
+    <th scope="col">Destination</th>
+    <th scope="col">Time</th>
+</tr>
+
+</thead>
+
+<tbody id="departures">
+
+<tr class="empty">
+    <td colspan="3">
+        Loading departures...
+    </td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+<strong id="timetable-label">
+    Scheduled departures · Earliest first
+</strong>
+
+This information is provided as a guide only and is not live bus tracking.
+Times are based on the published bus timetable and fixed timing points.
+Actual arrival times may vary. Please aim to arrive at your bus stop at
+least 5 minutes before the scheduled departure time shown.
+
+</footer>
+
+</main>
+
+
+<script>
+'use strict';
+const DATA=[{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"01:30","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"04:42","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"05:22","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"05:42","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"06:02","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"06:23","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"06:38","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"06:50","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"07:00","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"07:12","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"07:24","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"07:36","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"07:50","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"08:02","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"08:14","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"08:26","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"08:38","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"08:50","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"09:02","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"09:14","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"09:26","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"09:38","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"09:50","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"10:02","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"10:14","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"10:26","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"10:38","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"10:50","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"11:02","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"11:14","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"11:26","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"11:38","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"11:50","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"12:02","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"12:14","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"12:27","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"12:39","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"12:51","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"13:03","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"13:15","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"13:27","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"13:39","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"13:51","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"14:03","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"14:15","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"14:28","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"14:40","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"14:52","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"15:04","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"15:16","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"15:28","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"15:40","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"15:52","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"16:04","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"16:16","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"16:28","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"16:40","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"16:52","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"17:04","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"17:16","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"17:28","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"17:40","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"17:52","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"18:04","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"18:16","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"18:28","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"18:40","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"18:52","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"19:04","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"19:16","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"19:29","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"19:43","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"19:57","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"20:11","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"20:25","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"20:40","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"20:57","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"21:15","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"21:30","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"22:00","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"22:30","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"23:00","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"23:30","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"00:00","after":true},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"00:35","after":true},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"weekday","time":"01:30","after":true},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"00:35","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"01:30","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"04:41","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"05:21","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"05:51","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"06:21","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"06:51","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"07:21","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"07:51","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"08:13","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"08:33","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"08:51","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"09:09","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"09:24","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"09:39","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"09:55","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"10:10","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"10:25","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"10:35","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"10:45","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"10:55","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"11:05","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"11:16","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"11:26","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"11:36","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"11:46","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"11:56","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"12:06","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"12:16","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"12:26","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"12:36","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"12:46","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"12:56","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"13:06","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"13:16","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"13:26","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"13:36","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"13:47","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"13:57","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"14:07","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"14:17","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"14:27","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"14:37","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"14:47","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"14:57","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"15:07","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"15:18","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"15:28","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"15:38","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"15:48","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"15:58","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"16:08","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"16:18","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"16:28","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"16:38","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"16:48","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"16:58","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"17:08","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"17:18","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"17:29","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"17:41","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"17:53","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"18:05","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"18:17","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"18:29","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"18:42","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"18:57","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"19:12","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"19:27","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"19:42","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"19:57","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"20:17","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"20:37","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"20:57","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"21:17","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"21:37","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"22:05","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"22:35","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"23:05","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"23:35","after":false},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"00:05","after":true},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"00:40","after":true},{"code":"NWMAPGMG","route":"9","destination":"Stourbridge","day":"saturday","time":"01:35","after":true},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"00:21","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"06:18","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"06:48","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"07:19","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"07:49","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"08:19","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"08:49","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"09:09","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"09:30","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"09:51","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"10:11","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"10:32","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"10:52","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"11:12","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"11:32","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"11:52","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"12:12","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"12:32","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"12:52","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"13:12","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"13:32","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"13:52","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"14:12","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"14:32","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"14:52","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"15:12","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"15:32","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"15:53","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"16:13","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"16:33","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"16:53","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"17:14","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"17:34","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"17:54","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"18:14","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"18:34","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"18:54","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"19:14","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"19:44","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"20:14","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"20:44","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"21:14","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"21:44","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"22:14","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"22:44","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"23:14","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"23:44","after":false},{"code":"NWMAPGMG","route":"126","destination":"Dudley","day":"saturday","time":"00:24","after":true},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"00:49","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"04:10","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"04:50","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"05:07","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"05:27","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"05:47","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"06:00","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"06:12","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"06:24","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"06:36","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"06:48","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"07:00","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"07:11","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"07:21","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"07:33","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"07:44","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"07:55","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"08:07","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"08:19","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"08:31","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"08:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"08:55","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"09:07","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"09:19","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"09:31","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"09:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"09:55","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"10:07","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"10:19","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"10:31","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"10:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"10:55","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"11:07","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"11:19","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"11:31","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"11:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"11:55","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"12:07","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"12:20","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"12:31","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"12:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"12:54","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"13:06","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"13:18","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"13:30","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"13:42","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"13:54","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"14:06","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"14:18","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"14:30","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"14:42","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"14:54","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"15:06","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"15:18","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"15:30","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"15:42","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"15:54","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"16:06","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"16:18","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"16:30","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"16:42","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"16:54","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"17:06","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"17:18","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"17:30","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"17:42","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"17:54","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"18:06","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"18:18","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"18:33","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"18:48","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"19:03","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"19:17","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"19:30","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"19:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"19:58","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"20:13","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"20:33","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"20:51","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"21:20","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"21:49","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"22:19","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"22:49","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"23:19","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"23:54","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"weekday","time":"00:49","after":true},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"00:49","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"04:10","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"04:50","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"05:20","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"05:50","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"06:20","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"06:50","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"07:20","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"07:41","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"08:01","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"08:17","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"08:32","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"08:47","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"09:02","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"09:17","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"09:32","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"09:42","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"09:52","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"10:02","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"10:13","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"10:23","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"10:33","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"10:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"10:53","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"11:03","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"11:13","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"11:23","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"11:33","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"11:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"11:53","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"12:03","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"12:13","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"12:23","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"12:33","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"12:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"12:53","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"13:03","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"13:15","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"13:25","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"13:35","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"13:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"13:52","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"14:02","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"14:12","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"14:22","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"14:32","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"14:42","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"14:52","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"15:02","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"15:12","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"15:22","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"15:32","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"15:42","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"15:52","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"16:02","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"16:12","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"16:22","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"16:32","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"16:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"16:55","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"17:07","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"17:19","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"17:31","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"17:43","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"17:57","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"18:12","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"18:27","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"18:42","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"18:57","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"19:16","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"19:34","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"19:53","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"20:13","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"20:33","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"20:52","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"21:21","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"21:49","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"22:19","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"22:49","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"23:19","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"23:54","after":false},{"code":"NWMAPGMJ","route":"9","destination":"Birmingham","day":"saturday","time":"00:49","after":true},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"05:42","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"06:12","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"06:41","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"07:11","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"07:41","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"08:07","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"08:27","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"08:46","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"09:06","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"09:26","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"09:45","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"10:05","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"10:25","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"10:44","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"11:03","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"11:23","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"11:43","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"12:03","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"12:23","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"12:43","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"13:03","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"13:23","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"13:43","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"14:03","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"14:23","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"14:43","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"15:03","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"15:23","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"15:43","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"16:02","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"16:22","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"16:42","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"17:02","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"17:22","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"17:42","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"18:02","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"18:22","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"18:52","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"19:22","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"19:53","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"20:23","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"20:53","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"21:23","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"21:53","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"22:23","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"22:53","after":false},{"code":"NWMAPGMJ","route":"126","destination":"Birmingham","day":"saturday","time":"23:38","after":false}];
+const STOPS={'NWMAPGMG':{street:'Meadow Road',direction:'Towards Dudley / Stourbridge'},'NWMAPGMJ':{street:'Meadow Road',direction:'Towards Birmingham'}};
+const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const clockFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const HOLIDAYS=new Set(['2026-12-25','2026-12-28','2027-01-01','2027-03-26','2027-03-29','2027-05-03','2027-05-31','2027-08-30','2027-12-27','2027-12-28']);
+function parts(d){const p=Object.fromEntries(fmt.formatToParts(d).map(x=>[x.type,x.value]));const date=`${p.year}-${p.month}-${p.day}`;return {date,day:new Date(date+'T12:00:00Z').getUTCDay(),seconds:Number(p.hour)*3600+Number(p.minute)*60+Number(p.second)};}
+function previous(info){const d=new Date(info.date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);return {date:d.toISOString().slice(0,10),day:d.getUTCDay()};}
+function type(info){if(HOLIDAYS.has(info.date))return 'unknown';if(info.day===6)return 'saturday';if(info.day===0)return 'unknown';return 'weekday';}
+function upcoming(now){const prev=previous(now);return DATA.flatMap(b=>{const [h,m]=b.time.split(':').map(Number),seconds=h*3600+m*60;const day=b.after?prev:now;if(type(day)!==b.day||seconds<now.seconds)return [];return [{...b,seconds}];}).sort((a,b)=>a.seconds-b.seconds||a.route.localeCompare(b.route));}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function render(d=new Date()){
+ document.getElementById('clock').textContent=clockFmt.format(d);const now=parts(d),buses=upcoming(now),frag=document.createDocumentFragment();
+ if(!buses.length){const tr=el('tr',undefined,'empty'),td=el('td','No confirmed scheduled departures available at present.');td.colSpan=3;tr.append(td);frag.append(tr);}
+ buses.forEach((b,i)=>{const tr=el('tr'),r=el('td'),dest=el('td'),time=el('td',b.time,'departure'),stop=STOPS[b.code];
+ r.append(el('span',b.route,'route-badge'),el('span','• '+stop.direction,'direction'));
+ dest.append(el('span',b.destination,'destination-name'),el('span',stop.street,'stop-detail'));
+ const mins=Math.max(0,Math.ceil((b.seconds-now.seconds)/60));time.append(el('span',mins===0?'Due now':`${mins} min${mins===1?'':'s'}`,'remaining'));
+ if(i===0)time.append(el('span','NEXT BUS','next-label'));
+ tr.append(r,dest,time);frag.append(tr);});document.getElementById('departures').replaceChildren(frag);
+}
+const footer=document.querySelector('.footer');function sizeFooter(){document.documentElement.style.setProperty('--footer-height',(footer.offsetHeight+12)+'px');}
+sizeFooter();window.addEventListener('resize',sizeFooter);if(typeof ResizeObserver!=='undefined')new ResizeObserver(sizeFooter).observe(footer);
+render();setInterval(render,15000);
+</script></body></html>
