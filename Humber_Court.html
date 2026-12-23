@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Humber Court Bus Departures</title>
+
+<style>
+
+*{
+    box-sizing:border-box
+}
+
+html,body{
+    margin:0;
+    min-height:100%;
+    width:100%
+}
+
+body{
+    font-family:Calibri,Arial,Helvetica,sans-serif;
+    color:#222;
+    background:#fff
+}
+
+.board{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column
+}
+
+/* HEADER */
+
+.banner{
+    background:linear-gradient(100deg,#B973AA 0%,#877DBE 100%);
+    padding:18px 28px;
+    min-height:100px;
+    display:flex;
+    align-items:center;
+    flex-shrink:0
+}
+
+.clock{
+    color:white;
+    font-size:clamp(42px,6vw,64px);
+    font-weight:700;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-1px
+}
+
+
+/* TABLE */
+
+.table-wrap{
+    flex:1
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    text-align:left
+}
+
+col.bus{
+    width:16%
+}
+
+col.destination{
+    width:54%
+}
+
+col.time{
+    width:30%
+}
+
+thead th{
+    font-size:clamp(22px,3.5vw,38px);
+    color:#59595f;
+    padding:18px 20px;
+    font-weight:700;
+    background:white;
+    border-bottom:1px solid #e4e4e7
+}
+
+thead th:last-child{
+    text-align:right
+}
+
+tbody tr:nth-child(odd){
+    background:#e7e7e9
+}
+
+tbody tr:nth-child(even){
+    background:#fff
+}
+
+tbody td{
+    vertical-align:top;
+    padding:24px 20px;
+    font-size:clamp(21px,3vw,30px);
+    font-weight:700;
+    line-height:1.25;
+    overflow-wrap:break-word
+}
+
+
+/* ROUTE BADGE */
+
+.route-badge{
+    display:inline-block;
+    color:#fff;
+    background:#6b6b6b;
+    border-radius:6px;
+    padding:6px 10px;
+    line-height:1;
+    font-weight:700
+}
+
+
+/* DIRECTION */
+
+.direction{
+    display:block;
+    font-size:.7em;
+    color:#65616d;
+    margin-top:10px;
+    font-weight:600
+}
+
+
+/* DESTINATION */
+
+.destination-name{
+    display:block
+}
+
+.stop-detail{
+    display:block;
+    color:#68666d;
+    font-size:.66em;
+    font-weight:500;
+    margin-top:16px;
+    line-height:1.4
+}
+
+
+/* DEPARTURE TIME */
+
+.departure{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap
+}
+
+.remaining{
+    display:block;
+    color:#65517e;
+    font-size:.72em;
+    margin-top:12px;
+    font-weight:600
+}
+
+.next-label{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:#6b6b6b;
+    color:#fff;
+    border-radius:4px;
+    padding:4px 7px;
+    margin-top:12px
+}
+
+
+/* EMPTY / NO SERVICE */
+
+.empty td{
+    text-align:center;
+    padding:55px 24px;
+    font-weight:600;
+    white-space:normal
+}
+
+.empty small{
+    display:block;
+    font-size:.65em;
+    color:#666;
+    font-weight:400;
+    margin-top:12px
+}
+
+
+/* FOOTER */
+
+.footer{
+    padding:22px 24px;
+    color:#68666d;
+    font-size:15px;
+    line-height:1.5;
+    border-top:1px solid #ddd
+}
+
+.footer strong{
+    display:block;
+    color:#56505f;
+    margin-bottom:6px;
+    font-size:16px
+}
+
+
+/* LARGE SCREENS */
+
+@media(min-width:1100px){
+
+    col.bus{
+        width:13%
+    }
+
+    col.destination{
+        width:62%
+    }
+
+    col.time{
+        width:25%
+    }
+
+    tbody td{
+        padding-top:28px;
+        padding-bottom:28px
+    }
+}
+
+
+/* SMALL SCREENS */
+
+@media(max-width:500px){
+
+    .banner{
+        min-height:82px;
+        padding:18px
+    }
+
+    thead th{
+        padding:15px 12px;
+        font-size:21px
+    }
+
+    tbody td{
+        padding:22px 12px;
+        font-size:20px
+    }
+
+    col.bus{
+        width:19%
+    }
+
+    col.destination{
+        width:51%
+    }
+
+    col.time{
+        width:30%
+    }
+
+    .direction{
+        font-size:12px
+    }
+
+    .footer{
+        font-size:13px;
+        padding:18px 14px
+    }
+
+    .remaining{
+        font-size:14px
+    }
+}
+
+.table-wrap{padding-bottom:var(--footer-height,160px)}
+.footer{position:fixed;bottom:0;left:0;width:100%;z-index:1000;background:#fff}
+</style>
+</head>
+
+<body>
+
+<main class="board">
+
+
+<!-- CLOCK -->
+
+<header class="banner" aria-label="Current time">
+    <time id="clock" class="clock">--:--</time>
+</header>
+
+
+<!-- DEPARTURE BOARD -->
+
+<div class="table-wrap">
+
+<table aria-label="Upcoming Humber Court buses, earliest departure first">
+
+<colgroup>
+    <col class="bus">
+    <col class="destination">
+    <col class="time">
+</colgroup>
+
+<thead>
+
+<tr>
+    <th scope="col">Bus</th>
+    <th scope="col">Destination</th>
+    <th scope="col">Time</th>
+</tr>
+
+</thead>
+
+<tbody id="departures">
+
+<tr class="empty">
+    <td colspan="3">
+        Loading departures...
+    </td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+<strong id="timetable-label">
+    Scheduled departures · Earliest first
+</strong>
+
+This information is provided as a guide only and is not live bus tracking.
+Times are based on the published bus timetable and fixed timing points.
+Actual arrival times may vary. Please aim to arrive at your bus stop at
+least 5 minutes before the scheduled departure time shown.
+
+</footer>
+
+</main>
+
+
+<script>
+
+'use strict';
+
+
+/* HUMBER COURT - RIVERSIDE CLOSE */
+const ENTRIES=[{"street":"Riverside Close","route":"13","direction":"Towards SEGRO Park, Baginton (via Jaguar Works)","day":"weekday","time":"06:36","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"13","direction":"Towards SEGRO Park, Baginton (via Jaguar Works)","day":"weekday","time":"18:37","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"05:01","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"06:03","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"06:23","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"06:39","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"06:54","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"07:04","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"07:14","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"07:23","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"07:32","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"07:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"07:50","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"07:59","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"08:08","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"08:17","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"08:26","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"08:35","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"08:44","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"08:53","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"09:02","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"09:11","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"09:20","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"09:29","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"09:38","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"09:47","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"09:56","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"10:05","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"10:14","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"10:23","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"10:32","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"10:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"10:50","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"10:59","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"11:08","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"11:17","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"11:26","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"11:35","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"11:44","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"11:53","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"12:02","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"12:11","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"12:20","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"12:29","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"12:38","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"12:47","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"12:56","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"13:05","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"13:14","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"13:23","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"13:32","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"13:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"13:50","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"13:59","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"14:08","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"14:17","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"14:26","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"14:35","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"14:44","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"14:53","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"15:02","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"15:11","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"15:20","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"15:29","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"15:38","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"15:47","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"15:57","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"16:06","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"16:15","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"16:24","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"16:33","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"16:42","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"16:51","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"17:00","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"17:09","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"17:18","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"17:27","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"17:36","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"17:45","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"17:54","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"18:04","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"18:14","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"18:34","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"18:49","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"19:04","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"19:33","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"20:03","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"20:33","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"21:02","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"21:32","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"22:02","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"22:32","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Coventry and Wood End (Bell Green)","day":"weekday","time":"23:02","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"06:00","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"07:00","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"07:31","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"08:01","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"08:32","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"09:03","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"16:28","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"16:58","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"17:28","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"17:58","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Coventry","day":"weekday","time":"18:28","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21S","direction":"Towards Coventry, Wood End and Cardinal Wiseman School","day":"weekday","time":"07:43","schoolOnly":true,"olderUnconfirmed":false},{"street":"Riverside Close","route":"25","direction":"From Rugby, towards Coventry (via Ryton)","day":"weekday","time":"14:17","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"25X","direction":"From Rugby, towards Coventry (via Dunchurch, Ryton)","day":"weekday","time":"12:19","schoolOnly":false,"olderUnconfirmed":true},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"06:42","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"07:35","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"08:44","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"09:43","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"10:43","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"11:43","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"12:43","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"13:43","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"14:45","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"15:45","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"16:48","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"18:05","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"18:56","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"19:51","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards University of Warwick","day":"weekday","time":"20:51","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"13","direction":"From SEGRO Park, towards Willenhall and Coventry","day":"weekday","time":"06:00","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"13","direction":"From SEGRO Park, towards Willenhall and Coventry","day":"weekday","time":"07:01","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"13","direction":"From SEGRO Park, towards Willenhall and Coventry","day":"weekday","time":"19:25","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"06:14","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"06:33","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"06:53","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"07:15","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"07:31","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"07:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"07:51","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"08:01","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"08:11","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"08:20","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"08:29","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"08:38","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"08:47","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"08:56","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"09:05","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"09:14","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"09:23","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"09:32","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"09:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"09:50","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"09:59","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"10:08","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"10:17","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"10:26","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"10:35","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"10:44","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"10:53","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"11:02","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"11:11","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"11:20","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"11:29","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"11:38","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"11:47","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"11:56","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"12:05","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"12:14","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"12:23","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"12:32","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"12:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"12:50","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"12:59","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"13:08","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"13:17","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"13:26","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"13:35","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"13:44","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"13:53","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"14:02","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"14:11","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"14:20","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"14:29","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"14:38","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"14:47","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"14:56","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"15:05","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"15:14","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"15:23","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"15:33","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"15:43","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"15:52","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"16:01","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"16:10","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"16:19","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"16:28","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"16:37","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"16:46","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"16:55","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"17:04","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"17:13","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"17:21","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"17:30","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"17:39","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"17:47","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"17:55","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"18:04","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"18:14","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"18:23","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"18:30","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"18:39","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"18:47","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"19:07","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"19:28","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"19:44","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"20:13","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"20:43","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"21:10","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"21:40","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"22:10","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"22:40","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"23:10","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21","direction":"Towards Willenhall","day":"weekday","time":"23:40","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"05:29","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"06:29","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"06:59","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"07:31","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"08:02","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"08:32","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"16:04","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"16:34","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"17:03","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"17:33","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21A","direction":"Towards Middlemarch Business Park, Baginton","day":"weekday","time":"18:03","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"21S","direction":"From Cardinal Wiseman School, towards Willenhall","day":"weekday","time":"16:28","schoolOnly":true,"olderUnconfirmed":false},{"street":"Riverside Close","route":"25","direction":"Towards Rugby (via Ryton)","day":"weekday","time":"10:20","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"25","direction":"Towards Rugby (via Ryton)","day":"weekday","time":"12:05","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"25X","direction":"Towards Rugby (via Ryton, Dunchurch)","day":"weekday","time":"14:35","schoolOnly":false,"olderUnconfirmed":true},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"06:45","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"07:45","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"08:48","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"09:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"10:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"11:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"12:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"13:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"14:41","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"16:07","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"16:59","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"18:01","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"19:07","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"20:00","schoolOnly":false,"olderUnconfirmed":false},{"street":"Riverside Close","route":"60","direction":"Towards Arena Retail Park (Longford)","day":"weekday","time":"20:50","schoolOnly":false,"olderUnconfirmed":false}];
+const UNKNOWN_SERVICE_DAYS=[["13", "Saturday"], ["13", "Sunday"], ["13", "Bank holidays"], ["21", "Saturday"], ["21", "Sunday"], ["21", "Bank holidays"], ["25", "Saturday"], ["60", "Saturday"], ["60", "Sunday"], ["60", "Bank holidays"], ["13", "Saturday"], ["13", "Sunday"], ["13", "Bank holidays"], ["21", "Saturday"], ["21", "Sunday"], ["21", "Bank holidays"], ["25", "Saturday"], ["60", "Saturday"], ["60", "Sunday"], ["60", "Bank holidays"]];
+
+/* =================================================
+   BANK HOLIDAYS
+================================================= */
+
+const BANK_HOLIDAYS=[
+
+    /* 2026 */
+
+    "2026-01-01",
+    "2026-04-03",
+    "2026-04-06",
+    "2026-05-04",
+    "2026-05-25",
+    "2026-08-31",
+    "2026-12-25",
+    "2026-12-28",
+
+    /* 2027 */
+
+    "2027-01-01",
+    "2027-03-26",
+    "2027-03-29",
+    "2027-05-03",
+    "2027-05-31",
+    "2027-08-30",
+    "2027-12-27",
+    "2027-12-28"
+
+];
+
+
+/* =================================================
+   UK TIME
+================================================= */
+
+/*
+   Europe/London is used so the timetable automatically
+   handles GMT and British Summer Time regardless of the
+   timezone configured on the signage player.
+*/
+
+const ukParts=new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        timeZone:'Europe/London',
+        year:'numeric',
+        month:'2-digit',
+        day:'2-digit',
+        hour:'2-digit',
+        minute:'2-digit',
+        second:'2-digit',
+        hourCycle:'h23'
+    }
+);
+
+
+const ukClock=new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        timeZone:'Europe/London',
+        hour:'2-digit',
+        minute:'2-digit',
+        hourCycle:'h23'
+    }
+);
+
+
+/* =================================================
+   GET CURRENT UK DATE / TIME
+================================================= */
+
+function getUKNow(date){
+
+    const p=Object.fromEntries(
+        ukParts
+            .formatToParts(date)
+            .map(x=>[x.type,x.value])
+    );
+
+    return{
+
+        date:
+            `${p.year}-${p.month}-${p.day}`,
+
+        day:
+            new Date(
+                Date.UTC(
+                    +p.year,
+                    +p.month-1,
+                    +p.day
+                )
+            ).getUTCDay(),
+
+        seconds:
+            +p.hour*3600 +
+            +p.minute*60 +
+            +p.second
+
+    };
+
+}
+
+
+/* =================================================
+   DETERMINE OPERATING DAY
+================================================= */
+
+function operatingDay(now){return BANK_HOLIDAYS.includes(now.date)?'bankHoliday':now.day===0?'sunday':now.day===6?'saturday':'weekday';}
+function upcoming(now,type){
+ // Only exact times supplied are displayed. Weekend and bank holiday times were not retrieved.
+ if(type!=='weekday')return [];
+ const md=now.date.slice(5);
+ // The supplied sample weekday timetable is not confirmed for the Christmas/New Year period.
+ if(['12-24','12-25','12-26','12-28','12-31','01-01'].includes(md))return [];
+ return ENTRIES.filter(x=>{
+   if(x.day!==type)return false;
+   // 21S runs on school days only, starting 4 January 2027 according to the dataset.
+   if(x.schoolOnly && (now.date<'2027-01-04'||isSchoolHoliday(now.date)))return false;
+   // 25X data is from an older unconfirmed copy, not safe for a current departure board.
+   if(x.olderUnconfirmed)return false;
+   return true;
+ }).map(x=>{
+ const [h,m]=x.time.split(':').map(Number);
+ return {code:x.route,stop:{route:x.route,direction:x.direction.includes('Coventry')?'Coventry-bound':'Outbound',destination:x.direction,stopName:x.street},time:x.time,seconds:h*3600+m*60};
+ }).filter(x=>x.seconds>=now.seconds).sort((a,b)=>a.seconds-b.seconds||a.code.localeCompare(b.code));
+}
+function isSchoolHoliday(date){
+ // School-term status after 4 January must be verified separately. Do not assume school operation indefinitely.
+ return date>'2027-01-04';
+}
+
+/* =================================================
+   HTML HELPERS
+================================================= */
+
+function cell(text,className){
+
+    const el=
+        document.createElement('td');
+
+    if(className){
+        el.className=className;
+    }
+
+    if(text){
+        el.textContent=text;
+    }
+
+    return el;
+
+}
+
+
+function span(text,className){
+
+    const el=
+        document.createElement('span');
+
+    el.className=className;
+
+    el.textContent=text;
+
+    return el;
+
+}
+
+
+/* =================================================
+   RENDER BOARD
+================================================= */
+
+function render(date=new Date()){
+
+
+    /* ---------------------------------------------
+       CLOCK
+    --------------------------------------------- */
+
+    const clock=
+        document.getElementById('clock');
+
+    clock.textContent=
+        ukClock.format(date);
+
+    clock.dateTime=
+        date.toISOString();
+
+
+    /* ---------------------------------------------
+       CURRENT OPERATING DAY
+    --------------------------------------------- */
+
+    const now=
+        getUKNow(date);
+
+    const type=
+        operatingDay(now);
+
+    const buses=
+        upcoming(now,type);
+
+    const body=
+        document.getElementById(
+            'departures'
+        );
+
+
+    const fragment=
+        document.createDocumentFragment();
+
+
+    /* ---------------------------------------------
+       NO SERVICES
+    --------------------------------------------- */
+
+    if(!buses.length){
+
+        const row=
+            document.createElement('tr');
+
+        row.className='empty';
+
+
+        const td=cell('No confirmed scheduled times remaining today');
+
+        td.colSpan=3;
+
+
+        const detail=
+            document.createElement('small');
+
+
+        detail.textContent='Some services run without confirmed times in the supplied dataset. Check the operator timetable.';
+
+        td.append(detail);
+
+        row.append(td);
+
+        fragment.append(row);
+
+    }
+
+
+    /* ---------------------------------------------
+       DISPLAY DEPARTURES
+    --------------------------------------------- */
+
+    buses.forEach(
+        (bus,index)=>{
+
+
+            const row=
+                document.createElement('tr');
+
+
+            /* BUS NUMBER */
+
+            const route=cell();
+
+
+            const badge=span(
+                bus.stop.route,
+                'route-badge'
+            );
+
+
+            route.append(
+                badge
+            );
+
+
+            route.append(
+                span(
+                    '• ' +
+                    bus.stop.direction,
+                    'direction'
+                )
+            );
+
+
+            /* DESTINATION */
+
+            const destination=
+                cell();
+
+
+            destination.append(
+
+                span(
+                    bus.stop.destination,
+                    'destination-name'
+                ),
+
+                span(
+                    bus.stop.stopName,
+                    'stop-detail'
+                )
+
+            );
+
+
+            /* DEPARTURE TIME */
+
+            const time=
+                cell(
+                    bus.time,
+                    'departure'
+                );
+
+
+            const remaining=
+                bus.seconds -
+                now.seconds;
+
+
+            const minutes=
+                Math.ceil(
+                    remaining/60
+                );
+
+
+            time.append(
+
+                span(
+
+                    remaining<=59
+
+                        ? 'Due now'
+
+                        : `${minutes} min${
+                            minutes===1
+                                ? ''
+                                : 's'
+                        }`,
+
+                    'remaining'
+
+                )
+
+            );
+
+
+            /* NEXT BUS */
+
+            if(index===0){
+
+                time.append(
+
+                    span(
+                        'Next bus',
+                        'next-label'
+                    )
+
+                );
+
+            }
+
+
+            row.append(
+                route,
+                destination,
+                time
+            );
+
+
+            fragment.append(
+                row
+            );
+
+        }
+
+    );
+
+
+    body.replaceChildren(
+        fragment
+    );
+
+
+    /* ---------------------------------------------
+       TIMETABLE LABEL
+    --------------------------------------------- */
+
+    document
+        .getElementById(
+            'timetable-label'
+        )
+        .textContent=
+
+        (
+            type==='weekday'
+
+                ? 'Monday - Friday timetable'
+
+                : type==='saturday'
+
+                    ? 'Saturday timetable'
+
+                    : type==='sunday'?'Sunday timetable':'Bank holiday timetable'
+        )
+
+        + ' · Earliest first';
+
+}
+
+
+/* =================================================
+   START
+================================================= */
+
+const footer=document.querySelector('.footer');
+function updateFooterSpace(){document.documentElement.style.setProperty('--footer-height',footer.getBoundingClientRect().height+'px');}
+updateFooterSpace();if(typeof ResizeObserver!=='undefined')new ResizeObserver(updateFooterSpace).observe(footer);else window.addEventListener('resize',updateFooterSpace);
+render();
+
+
+/*
+   Refresh every second.
+
+   This keeps both the clock and countdown
+   to the next buses current.
+*/
+
+setInterval(
+    ()=>render(),
+    1000
+);
+
+
+/*
+   Refresh immediately if the signage browser/tab
+   becomes active again.
+*/
+
+document.addEventListener(
+    'visibilitychange',
+    ()=>{
+
+        if(!document.hidden){
+            render();
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
